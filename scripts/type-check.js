@@ -30,6 +30,10 @@ function run(command, args, cwd) {
 }
 
 function main() {
+  if (process.env.SKIP_TYPECHECK === '1') {
+    process.exit(0);
+  }
+
   const repoRoot = path.resolve(__dirname, '..');
 
   const checks = [

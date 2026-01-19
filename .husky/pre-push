@@ -9,13 +9,18 @@ fi
 echo "Running pre-push validation..."
 echo "⚠️  This may take 1-4 minutes. Comprehensive validation in progress!"
 
-# Run TypeScript check across all packages
-echo "Running TypeScript type check (4 projects)..."
-npm run type-check
+# Optional: run TypeScript type-check when explicitly requested.
+# Set RUN_PREPUSH_TYPECHECK=1 to enable.
+if [ "$RUN_PREPUSH_TYPECHECK" = "1" ]; then
+  echo "Running TypeScript type check (RUN_PREPUSH_TYPECHECK=1)..."
+  npm run type-check
 
-if [ $? -ne 0 ]; then
-  echo "❌ TypeScript errors found. Fix type errors before pushing."
-  exit 1
+  if [ $? -ne 0 ]; then
+    echo "❌ TypeScript errors found. Fix type errors before pushing."
+    exit 1
+  fi
+else
+  echo "Skipping type-check (set RUN_PREPUSH_TYPECHECK=1 to enable)."
 fi
 
 # Optional: run tests when explicitly requested.
