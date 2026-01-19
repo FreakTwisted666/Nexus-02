@@ -103,6 +103,23 @@ For comprehensive agent guidance, see:
 
 ---
 
+## 🧭 Context-Gen / AgentOS (Onboarding)
+
+This repo uses AgentOS (`.agentos/`) for persistent memory, task tracking, and reports. Prefer Context-Gen MCP tools to quickly ground yourself in the codebase before making changes.
+
+**Recommended flow**
+1. Generate focused context for the area you’re changing (avoid repo-wide dumps).
+2. Recall any saved memory keys relevant to the task.
+3. After completing work, remember any new “stable facts” (commands, pitfalls, architecture notes).
+
+**Suggested memory keys**
+- `onboarding_repo_root` (stack + repo identity)
+- `onboarding_quickstart_commands` (PowerShell-friendly setup/run)
+- `onboarding_agent_routing` (who does what)
+- `onboarding_shell_note` (Windows PowerShell command chaining uses `;`, not `&&`)
+
+---
+
 ## Project Documentation (Not Duplicated Here)
 
 To avoid scope creep and stale duplication, project/architecture details live in:
@@ -110,3 +127,9 @@ To avoid scope creep and stale duplication, project/architecture details live in
 - [README.md](README.md) (overview, quick start)
 - [SPEC.md](SPEC.md) (complete architecture, data model, security, deployment)
 - [docs/standards.md](docs/standards.md) (engineering + agent-selection standards)
+
+---
+
+## ExecPlans
+
+When writing complex features or significant refactors, use an ExecPlan (as described in `PLANS.md`) from design to implementation.

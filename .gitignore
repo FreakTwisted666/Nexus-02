@@ -28,6 +28,7 @@ coverage/
 test-results/
 playwright-report/
 .c8_output/
+apps/*/test-output.txt
 
 # -----------------------------------------------------
 # Environment & Secrets
