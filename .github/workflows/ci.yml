@@ -1,0 +1,65 @@
+name: CI/CD Pipeline
+
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+
+jobs:
+  # Per-package checks (parallel)
+  lint-root:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm ci
+      - name: ESLint root
+        run: npx eslint . --ext .ts,.tsx --ignore-pattern "apps/**"
+      - name: Prettier check
+        run: npx prettier --check "**/*.{ts,tsx,json,md}"
+      - name: TypeScript check root
+        run: npx tsc --noEmit
+
+  lint-manager:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: cd apps/manager && npm ci
+      - name: ESLint manager
+        run: cd apps/manager && npx eslint . --ext .ts,.tsx
+      - name: TypeScript check manager
+        run: cd apps/manager && npx tsc --noEmit
+
+  lint-driver:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: cd apps/driver && npm ci
+      - name: ESLint driver
+        run: cd apps/driver && npx eslint . --ext .ts,.tsx
+      - name: TypeScript check driver
+        run: cd apps/driver && npx tsc --noEmit
+
+  # Project-wide integration check
+  test:
+    needs: [lint-root, lint-manager, lint-driver]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - run: npm ci
+      - run: cd apps/manager && npm ci
+      - run: cd apps/driver && npm ci
+      - name: Run full test suite
+        run: npm test

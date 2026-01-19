@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "permissions": {
+    "allow": [
+      "Bash(git checkout:*)",
+      "Bash(npx eslint:*)"
+    ]
+  },
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node .claude\\hooks\\dedup_hook.js",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

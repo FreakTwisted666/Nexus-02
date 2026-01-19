@@ -1,0 +1,66 @@
+{
+  "version": "1.0.0",
+  "steps": [
+    {
+      "action": "Create schema file with strict TypeScript types for flow inputs and outputs",
+      "description": "Create Zod input/output schemas in ai/schemas/ for the new AI flow",
+      "name": "Define Flow Schema"
+    },
+    {
+      "action": "Define tools with proper Zod schemas and Convex query integration",
+      "description": "Implement required Genkit tools in ai/tools/ that the flow will use",
+      "name": "Create Genkit Tools"
+    },
+    {
+      "action": "Define flow with model selection, tool binding, and structured output",
+      "description": "Create the Genkit flow in ai/flows/ with proper prompt engineering",
+      "name": "Implement Flow Logic"
+    },
+    {
+      "action": "Wrap flow execution in Convex action with auth and rate limiting",
+      "description": "Create Convex action wrapper in convex/ai.ts to expose the flow",
+      "name": "Add Convex Action"
+    },
+    {
+      "action": "Log tokens_used, model, and execution time after each flow run",
+      "description": "Add usage metrics to ai_workflow_runs table for cost monitoring",
+      "name": "Implement Cost Tracking"
+    },
+    {
+      "action": "Test with mocked LLM responses and edge cases",
+      "description": "Create tests in ai/__tests__/ for flow and tool validation",
+      "name": "Write Unit Tests"
+    },
+    {
+      "action": "Add flow description, input/output schemas, and usage examples",
+      "description": "Document the new flow in ai/SPEC.md and update GEMINI.md",
+      "name": "Update Documentation"
+    }
+  ],
+  "continueOnError": false,
+  "id": "custom-4676aa21",
+  "name": "AI Feature Implementation",
+  "description": "End-to-end workflow for implementing AI/Genkit features in NEXUS. Covers flow design, tool creation, Convex integration, testing, and documentation.",
+  "category": "custom",
+  "requiredTools": [
+    null
+  ],
+  "globalParameters": {
+    "directory": "",
+    "featureName": "",
+    "featureDescription": "",
+    "priority": "normal"
+  },
+  "tags": [
+    "development",
+    "feature",
+    "full-stack",
+    "genkit",
+    "ai",
+    "convex",
+    "flows",
+    "tools"
+  ],
+  "createdAt": "2026-01-16T15:34:54.298Z",
+  "updatedAt": "2026-01-16T15:34:54.299Z"
+}

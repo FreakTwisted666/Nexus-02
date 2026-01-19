@@ -1,0 +1,65 @@
+{
+  "version": "1.0.0",
+  "steps": [
+    {
+      "action": "Create Zod input/output schemas in ai/schemas/",
+      "description": "Create strict TypeScript types for flow inputs and outputs",
+      "name": "Define Flow Schema"
+    },
+    {
+      "action": "Define tools in ai/tools/ with proper schemas",
+      "description": "Implement tools the flow will use",
+      "name": "Create Genkit Tools"
+    },
+    {
+      "action": "Create flow in ai/flows/ with model selection and prompts",
+      "description": "Define the Genkit flow with tool binding",
+      "name": "Implement Flow Logic"
+    },
+    {
+      "action": "Wrap flow in convex/ai.ts action with auth",
+      "description": "Expose flow via Convex with rate limiting",
+      "name": "Add Convex Action"
+    },
+    {
+      "action": "Log to ai_workflow_runs table",
+      "description": "Track tokens and execution time",
+      "name": "Implement Cost Tracking"
+    },
+    {
+      "action": "Create tests in ai/__tests__/",
+      "description": "Test flow and tools with mocks",
+      "name": "Write Unit Tests"
+    },
+    {
+      "action": "Update ai/SPEC.md and GEMINI.md",
+      "description": "Document the new flow",
+      "name": "Update Documentation"
+    }
+  ],
+  "continueOnError": false,
+  "id": "custom-04d47e33",
+  "name": "AI Feature Implementation",
+  "description": "Implement a new AI/Genkit flow with tools, Convex integration, and testing",
+  "category": "custom",
+  "requiredTools": [
+    null
+  ],
+  "globalParameters": {
+    "directory": "",
+    "featureName": "",
+    "featureDescription": "",
+    "priority": "normal"
+  },
+  "tags": [
+    "development",
+    "feature",
+    "full-stack",
+    "genkit",
+    "ai",
+    "convex",
+    "flows"
+  ],
+  "createdAt": "2026-01-16T15:43:42.577Z",
+  "updatedAt": "2026-01-16T15:43:42.577Z"
+}

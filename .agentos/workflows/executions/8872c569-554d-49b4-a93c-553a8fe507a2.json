@@ -1,0 +1,69 @@
+{
+  "executionId": "8872c569-554d-49b4-a93c-553a8fe507a2",
+  "workflowId": "custom-f1c711d4",
+  "workflowVersion": "1.0.0",
+  "directory": "C:\\Users\\Twisted\\Desktop\\Nexus-02",
+  "status": "failed",
+  "startedAt": "2026-01-16T12:14:13.206Z",
+  "steps": [
+    {
+      "status": "failed",
+      "attempts": 1,
+      "startedAt": "2026-01-16T12:14:13.208Z",
+      "completedAt": "2026-01-16T12:14:13.208Z",
+      "durationMs": 0,
+      "error": "Tool not found: undefined"
+    },
+    {
+      "status": "pending",
+      "attempts": 0
+    },
+    {
+      "status": "pending",
+      "attempts": 0
+    },
+    {
+      "status": "pending",
+      "attempts": 0
+    },
+    {
+      "status": "pending",
+      "attempts": 0
+    }
+  ],
+  "context": {
+    "directory": "",
+    "featureName": "",
+    "featureDescription": "",
+    "priority": "normal",
+    "executionId": "8872c569-554d-49b4-a93c-553a8fe507a2",
+    "startedAt": "2026-01-16T12:14:13.206Z"
+  },
+  "result": {
+    "success": false,
+    "completedSteps": 0,
+    "totalSteps": 5,
+    "skippedSteps": 0,
+    "failedSteps": 1,
+    "summary": "Workflow execution FAILED\nCompleted: 0/5 steps, Failed: 1",
+    "outputs": {},
+    "metrics": {
+      "totalDurationMs": 3,
+      "averageStepDurationMs": 0,
+      "totalRetries": 0
+    }
+  },
+  "parameters": {},
+  "errors": [
+    {
+      "error": "Tool not found: undefined",
+      "timestamp": "2026-01-16T12:14:13.209Z"
+    },
+    {
+      "error": "Step \"undefined\" failed and workflow is configured to stop on error",
+      "timestamp": "2026-01-16T12:14:13.209Z"
+    }
+  ],
+  "completedAt": "2026-01-16T12:14:13.209Z",
+  "durationMs": 3
+}

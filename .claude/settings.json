@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-settings.json",
+  "model": "claude-opus-4-5",
+  "maxTokens": 8192,
+  "temperature": 0.7,
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python C:\\Users\\Twisted\\Desktop\\Nexus-02\\.claude\\hooks\\ts-checker.py",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "Write|Edit",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node C:\\Users\\Twisted\\Desktop\\Nexus-02\\.claude\\hooks\\dedup_hook.js",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "SubagentStop": [
+      {
+        "hooks": [
+          {
+            "type": "prompt",
+            "prompt": "Evaluate if this subagent should stop. Input: $ARGUMENTS\n\nCheck if:\n1. The subagent completed its assigned task successfully\n2. Any TypeScript type errors were reported and need fixing\n3. Any duplicate code was detected that should be refactored\n4. All files written have proper types (no 'any' types)\n\nIf all checks pass, return: {\"ok\": true}\nIf any issues found, return: {\"ok\": false, \"reason\": \"explanation of what needs to be fixed\"}",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  },
+  "projectSpecific": {
+    "name": "Nexus-02",
+    "description": "Project-specific hook configuration",
+    "enableDedupeChecker": true,
+    "enableTsChecker": true
+  },
+  "qualityGates": {
+    "preCommit": {
+      "typescriptStrict": true,
+      "eslintNoWarnings": false,
+      "forbiddenPatterns": [
+        "var ",
+        "any;",
+        "@ts-ignore",
+        "console.log"
+      ],
+      "testCoverageRequired": true,
+      "securityAudit": true,
+      "blockOnError": true,
+      "skipIfAutoFixed": true
+    },
+    "postEdit": {
+      "autoFormat": true,
+      "eslintAutoFix": true,
+      "organizeImports": true,
+      "trailingNewline": true,
+      "blockOnError": false,
+      "trackAutoFix": true
+    },
+    "prePush": {
+      "fullTestSuite": true,
+      "productionBuild": true,
+      "bundleSizeCheck": true,
+      "lighthouseCI": false,
+      "blockOnError": true
+    },
+    "postDeploy": {
+      "smokeTests": true,
+      "performanceBaseline": true,
+      "lighthouseValidation": true,
+      "slackNotification": true,
+      "blockOnError": false
+    }
+  },
+  "monitoring": {
+    "trackToolUsage": true,
+    "trackSessionMetrics": true,
+    "trackQualityMetrics": true,
+    "logLevel": "info"
+  }
+}

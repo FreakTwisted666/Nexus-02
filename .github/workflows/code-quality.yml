@@ -1,0 +1,178 @@
+# NEXUS Code Quality Workflow
+# Enforces ESLint, Prettier, TypeScript strict mode, and testing
+# NO error suppression patterns (|| echo) - fail fast on violations
+
+name: Code Quality
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main, develop]
+  workflow_dispatch:
+
+# Cancel in-progress runs for the same branch
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  # Job 1: ESLint - Lint all TypeScript/TSX files
+  lint:
+    name: ESLint
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run ESLint
+        run: npm run lint
+
+      - name: Upload ESLint results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: eslint-results
+          path: eslint-report.txt
+
+  # Job 2: Prettier - Check code formatting
+  format:
+    name: Prettier
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run Prettier check
+        run: npm run format:check
+
+      - name: Upload Prettier diff
+        if: failure()
+        run: npm run format
+        continue-on-error: true
+
+      - name: Upload formatted files
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: prettier-formatted-files
+          path: |
+            **/*.ts
+            **/*.tsx
+            **/*.json
+            **/*.md
+
+  # Job 3: TypeScript - Type check all projects
+  typecheck:
+    name: TypeScript
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run TypeScript type check
+        run: npm run type-check
+
+      - name: Upload TypeScript results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: typescript-results
+          path: typescript-report.txt
+
+  # Job 4: Tests - Run test suite with coverage
+  test:
+    name: Tests
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '18'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run tests
+        run: npm test
+
+      - name: Upload coverage reports
+        uses: codecov/codecov-action@v4
+        if: always()
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: |
+            **/coverage/lcov.info
+            **/coverage/coverage-final.json
+          flags: unittests
+          name: codecov-umbrella
+
+      - name: Upload test results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-results
+          path: |
+            **/coverage/
+            **/test-results/
+
+  # Job 5: Quality Gate - Combined check (runs after all individual jobs)
+  quality-gate:
+    name: Quality Gate
+    runs-on: ubuntu-latest
+    needs: [lint, format, typecheck, test]
+
+    steps:
+      - name: All checks passed
+        run: |
+          echo "✅ All quality gates passed!"
+          echo "✅ ESLint: No errors or warnings"
+          echo "✅ Prettier: Code is properly formatted"
+          echo "✅ TypeScript: No type errors"
+          echo "✅ Tests: All tests passing"
+
+      - name: Quality summary
+        run: |
+          echo "## Code Quality Results ✅" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Check | Status |" >> $GITHUB_STEP_SUMMARY
+          echo "|-------|--------|" >> $GITHUB_STEP_SUMMARY
+          echo "| ESLint | ✅ Pass |" >> $GITHUB_STEP_SUMMARY
+          echo "| Prettier | ✅ Pass |" >> $GITHUB_STEP_SUMMARY
+          echo "| TypeScript | ✅ Pass |" >> $GITHUB_STEP_SUMMARY
+          echo "| Tests | ✅ Pass |" >> $GITHUB_STEP_SUMMARY

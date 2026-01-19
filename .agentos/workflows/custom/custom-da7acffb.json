@@ -1,0 +1,66 @@
+{
+  "version": "1.0.0",
+  "steps": [
+    {
+      "action": "mcp_brain-mcp_agentos_status",
+      "description": "Get current task and memory counts",
+      "name": "Check AgentOS Status"
+    },
+    {
+      "action": "mcp_brain-mcp_agentos_task(action: list, status: pending)",
+      "description": "Review pending work items",
+      "name": "List Pending Tasks"
+    },
+    {
+      "action": "mcp_brain-mcp_analyze_architecture",
+      "description": "Generate project structure visualization",
+      "name": "Analyze Architecture"
+    },
+    {
+      "action": "mcp_brain-mcp_search_code",
+      "description": "Fuzzy search across codebase",
+      "name": "Search Code"
+    },
+    {
+      "action": "mcp_brain-mcp_inspect_code_quality",
+      "description": "Find complex or problematic code",
+      "name": "Inspect Code Quality"
+    },
+    {
+      "action": "mcp_brain-mcp_agentos_task(action: complete)",
+      "description": "Mark tasks as done",
+      "name": "Complete Tasks"
+    },
+    {
+      "action": "mcp_brain-mcp_agentos_memory(action: remember)",
+      "description": "Persist key learnings",
+      "name": "Store Memory"
+    }
+  ],
+  "continueOnError": false,
+  "id": "custom-da7acffb",
+  "name": "Brain MCP Operations",
+  "description": "Brain MCP operations - AgentOS task management, code analysis, and documentation generation",
+  "category": "custom",
+  "requiredTools": [
+    null
+  ],
+  "globalParameters": {
+    "directory": "",
+    "featureName": "",
+    "featureDescription": "",
+    "priority": "normal"
+  },
+  "tags": [
+    "development",
+    "feature",
+    "full-stack",
+    "brain-mcp",
+    "agentos",
+    "analysis",
+    "tasks",
+    "memory"
+  ],
+  "createdAt": "2026-01-16T15:43:36.498Z",
+  "updatedAt": "2026-01-16T15:43:36.501Z"
+}

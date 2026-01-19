@@ -1,0 +1,33 @@
+{
+  "version": "1.0.0",
+  "steps": [
+    "Identify the file to check for duplicates (TARGET_FILE).",
+    "Construct a JSON input string: `{\"file_path\": \"TARGET_FILE\"}`",
+    "Run the dedupe checker: `echo '{\"file_path\": \"TARGET_FILE\"}' | python .claude/hooks/dedupe-checker.py`",
+    "Analyze the JSON output for `has_duplicates: true`."
+  ],
+  "continueOnError": false,
+  "id": "custom-d18f09c7",
+  "name": "check-duplication",
+  "description": "Workflow to check a file for code duplications using the existing Python hook.",
+  "category": "custom",
+  "requiredTools": [
+    null
+  ],
+  "globalParameters": {
+    "directory": "",
+    "featureName": "",
+    "featureDescription": "",
+    "priority": "normal"
+  },
+  "tags": [
+    "development",
+    "feature",
+    "full-stack",
+    "code-quality",
+    "python",
+    "dedupe"
+  ],
+  "createdAt": "2026-01-16T20:14:43.130Z",
+  "updatedAt": "2026-01-16T20:14:43.132Z"
+}

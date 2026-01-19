@@ -1,0 +1,66 @@
+{
+  "version": "1.0.0",
+  "steps": [
+    {
+      "action": "watch_changes",
+      "parameters": {
+        "directory": ".",
+        "patterns": [
+          "**/*.ts",
+          "**/*.tsx"
+        ]
+      }
+    },
+    {
+      "action": "get_changed_files",
+      "parameters": {}
+    },
+    {
+      "parameters": {
+        "directory": ".",
+        "minComplexity": 10
+      },
+      "action": "inspect_code_quality"
+    },
+    {
+      "action": "agentos_memory",
+      "parameters": {
+        "directory": ".",
+        "value": "$RESULT_inspect_code_quality",
+        "source": "workflow_monitor",
+        "action": "remember",
+        "key": "latest_quality_report"
+      }
+    },
+    {
+      "action": "agentos_status",
+      "parameters": {
+        "directory": "."
+      }
+    }
+  ],
+  "continueOnError": false,
+  "id": "custom-f1c711d4",
+  "name": "continuous-quality-monitor",
+  "description": "Continuously monitors the codebase for changes, runs quality checks on modified files, and records the system health status to memory.",
+  "category": "custom",
+  "requiredTools": [
+    null
+  ],
+  "globalParameters": {
+    "directory": "",
+    "featureName": "",
+    "featureDescription": "",
+    "priority": "normal"
+  },
+  "tags": [
+    "development",
+    "feature",
+    "full-stack",
+    "monitoring",
+    "quality",
+    "automation"
+  ],
+  "createdAt": "2026-01-16T12:11:17.635Z",
+  "updatedAt": "2026-01-16T12:11:17.636Z"
+}

@@ -1,0 +1,60 @@
+{
+  "version": "1.0.0",
+  "steps": [
+    {
+      "action": "Add screen in apps/manager/app/ or apps/driver/app/",
+      "description": "Create new screen component",
+      "name": "Create Screen File"
+    },
+    {
+      "action": "Update layout or tab bar configuration",
+      "description": "Wire up routing",
+      "name": "Add Navigation"
+    },
+    {
+      "action": "Add useQuery and useMutation hooks",
+      "description": "Real-time data binding",
+      "name": "Connect Convex Data"
+    },
+    {
+      "action": "Implement loading and error components",
+      "description": "Handle async states",
+      "name": "Add Loading States"
+    },
+    {
+      "action": "Apply design tokens and Tailwind classes",
+      "description": "Consistent UI styling",
+      "name": "Style with NativeWind"
+    },
+    {
+      "action": "Implement RefreshControl for lists",
+      "description": "UX enhancement",
+      "name": "Add Pull-to-Refresh"
+    }
+  ],
+  "continueOnError": false,
+  "id": "custom-37c52974",
+  "name": "Mobile Screen Implementation",
+  "description": "Create a new screen for Manager or Driver mobile app with NativeWind styling",
+  "category": "custom",
+  "requiredTools": [
+    null
+  ],
+  "globalParameters": {
+    "directory": "",
+    "featureName": "",
+    "featureDescription": "",
+    "priority": "normal"
+  },
+  "tags": [
+    "development",
+    "feature",
+    "full-stack",
+    "mobile",
+    "expo",
+    "nativewind",
+    "react-native"
+  ],
+  "createdAt": "2026-01-16T15:43:54.935Z",
+  "updatedAt": "2026-01-16T15:43:54.938Z"
+}

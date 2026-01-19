@@ -1,0 +1,610 @@
+{
+  "testImplementationTasks": {
+    "metadata": {
+      "project": "NEXUS Fleet Management",
+      "goal": "Achieve 80%+ test coverage",
+      "totalTasks": 42,
+      "estimatedWeeks": 10,
+      "maxParallelAgents": 3,
+      "created": "2025-01-17"
+    },
+    "sprints": [
+      {
+        "sprintId": 1,
+        "name": "Test Infrastructure Setup",
+        "week": 1,
+        "priority": "CRITICAL",
+        "tasks": [
+          {
+            "taskId": "T001",
+            "title": "Set up Vitest configuration for root package",
+            "description": "Create vitest.config.ts in project root with coverage settings",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Set up Vitest configuration for the NEXUS project root. Create vitest.config.ts with: coverage provider (c8), test environment (node), include patterns for convex/, ai/, apps/, and coverage thresholds (80%). Ensure TypeScript paths are resolved correctly.",
+            "files": [
+              "vitest.config.ts",
+              "package.json (update test scripts)"
+            ],
+            "dependencies": [],
+            "estimatedMinutes": 30
+          },
+          {
+            "taskId": "T002",
+            "title": "Set up Vitest configuration for Convex",
+            "description": "Create vitest.config.ts in convex/ directory",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Set up Vitest configuration for the Convex backend. Create convex/vitest.config.ts with Convex-specific settings, test environment setup for Convex functions, and integration with @convex-dev/unit-tests.",
+            "files": [
+              "convex/vitest.config.ts"
+            ],
+            "dependencies": ["T001"],
+            "estimatedMinutes": 30
+          },
+          {
+            "taskId": "T003",
+            "title": "Set up Vitest configuration for AI module",
+            "description": "Create vitest.config.ts in ai/ directory",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Set up Vitest configuration for the AI module. Create ai/vitest.config.ts with support for testing Genkit flows, mock setup for external services (Gemini, OpenRouteService), and TypeScript path resolution.",
+            "files": [
+              "ai/vitest.config.ts"
+            ],
+            "dependencies": ["T001"],
+            "estimatedMinutes": 30
+          },
+          {
+            "taskId": "T004",
+            "title": "Create test utilities and helpers",
+            "description": "Create reusable test helper functions",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Create test utilities in convex/__tests__/testHelpers.ts. Include: convexTest wrapper, mock context creators, assertion helpers, and common test setup/teardown functions. Follow the patterns defined in docs/testing_strategy.md.",
+            "files": [
+              "convex/__tests__/testHelpers.ts"
+            ],
+            "dependencies": ["T002"],
+            "estimatedMinutes": 45
+          },
+          {
+            "taskId": "T005",
+            "title": "Create test fixtures for Convex",
+            "description": "Create test data fixtures for users, companies, shipments, GPS logs",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Create test fixtures in convex/__tests__/fixtures/index.ts. Include: mockCompany, mockDriver, mockShipment, mockGPSLog, mockException, and factory functions (createShipment, createGPSLog, createException). Use realistic test data.",
+            "files": [
+              "convex/__tests__/fixtures/index.ts",
+              "convex/__tests__/fixtures/companies.ts",
+              "convex/__tests__/fixtures/drivers.ts",
+              "convex/__tests__/fixtures/shipments.ts",
+              "convex/__tests__/fixtures/gps_logs.ts"
+            ],
+            "dependencies": ["T004"],
+            "estimatedMinutes": 60
+          },
+          {
+            "taskId": "T006",
+            "title": "Create test fixtures for AI module",
+            "description": "Create test data fixtures for AI workflows",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Create test fixtures in ai/__tests__/fixtures/index.ts. Include: mockAIWorkflowRun, mockFlowContext, and helper functions for creating valid flow inputs for autoDispatch, fraudDetection, managerAssistant, and predictiveMaintenance flows.",
+            "files": [
+              "ai/__tests__/fixtures/index.ts",
+              "ai/__tests__/fixtures/flows.ts"
+            ],
+            "dependencies": ["T003"],
+            "estimatedMinutes": 45
+          },
+          {
+            "taskId": "T007",
+            "title": "Set up coverage reporting",
+            "description": "Configure coverage reporting with c8",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Configure coverage reporting in all vitest.config.ts files. Set up c8 provider with reporting (html, text, json), exclude patterns for node_modules and test files, and coverage thresholds (80% overall). Create .nycrc if needed.",
+            "files": [
+              "vitest.config.ts (update)",
+              "convex/vitest.config.ts (update)",
+              "ai/vitest.config.ts (update)"
+            ],
+            "dependencies": ["T001", "T002", "T003"],
+            "estimatedMinutes": 30
+          },
+          {
+            "taskId": "T008",
+            "title": "Configure pre-commit hooks",
+            "description": "Set up Husky pre-commit hooks for testing",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Configure Husky pre-commit hooks. Create .husky/pre-commit script that runs: 'npx vitest related --run' for changed files only, 'npx tsc --noEmit' for type checking, and 'npx eslint --cache' for linting. Ensure hooks are executable.",
+            "files": [
+              ".husky/pre-commit",
+              "package.json (update scripts)"
+            ],
+            "dependencies": ["T007"],
+            "estimatedMinutes": 30
+          },
+          {
+            "taskId": "T009",
+            "title": "Configure pre-push hooks",
+            "description": "Set up Husky pre-push hooks for full test suite",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Configure Husky pre-push hook. Create .husky/pre-push script that runs full test suite with coverage ('npx vitest --coverage --reporter=verbose') and fails if coverage is below 80%. Add timeout for large test suites.",
+            "files": [
+              ".husky/pre-push"
+            ],
+            "dependencies": ["T008"],
+            "estimatedMinutes": 30
+          },
+          {
+            "taskId": "T010",
+            "title": "Create GitHub Actions CI workflow",
+            "description": "Set up CI pipeline for automated testing",
+            "delegate": "SUBAGENT:DEVOPS-AGENT",
+            "delegatePrompt": "Create .github/workflows/test.yml GitHub Actions workflow. Include: Node.js setup, dependency installation, unit tests, integration tests, coverage check, and codecov upload. Trigger on push and pull_request. Use matrix strategy if needed.",
+            "files": [
+              ".github/workflows/test.yml"
+            ],
+            "dependencies": ["T009"],
+            "estimatedMinutes": 45
+          }
+        ]
+      },
+      {
+        "sprintId": 2,
+        "name": "Authentication & Authorization Tests",
+        "week": 2,
+        "priority": "CRITICAL",
+        "tasks": [
+          {
+            "taskId": "T011",
+            "title": "Test getUserIdentity function",
+            "description": "Create tests for JWT token validation and identity extraction",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Create convex/lib/__tests__/auth.test.ts. Test getUserIdentity function with: happy path (valid JWT), edge cases (expired token, invalid format), error cases (missing token), and security cases (tampered token). Use fixtures from T005. Aim for 95% coverage.",
+            "files": [
+              "convex/lib/__tests__/auth.test.ts"
+            ],
+            "dependencies": ["T005"],
+            "estimatedMinutes": 60,
+            "testScenarios": 9
+          },
+          {
+            "taskId": "T012",
+            "title": "Test getCompanyForUser function",
+            "description": "Create tests for multi-tenancy user-to-company mapping",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Add tests to convex/lib/__tests__/auth.test.ts for getCompanyForUser. Test: valid user with company, user without company, orphaned user reference, and multi-tenancy isolation (user can't access other companies). Verify RBAC enforcement.",
+            "files": [
+              "convex/lib/__tests__/auth.test.ts (update)"
+            ],
+            "dependencies": ["T011"],
+            "estimatedMinutes": 60,
+            "testScenarios": 11
+          },
+          {
+            "taskId": "T013",
+            "title": "Test requireRole function",
+            "description": "Create tests for RBAC role validation",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Add tests to convex/lib/__tests__/auth.test.ts for requireRole. Test: all valid roles (manager, admin, driver), unauthorized role attempts, missing role, multiple role validation, and role inheritance. Verify proper error messages.",
+            "files": [
+              "convex/lib/__tests__/auth.test.ts (update)"
+            ],
+            "dependencies": ["T012"],
+            "estimatedMinutes": 75,
+            "testScenarios": 14
+          },
+          {
+            "taskId": "T014",
+            "title": "Test canAccessDriverData function",
+            "description": "Create tests for driver data access control",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Add tests to convex/lib/__tests__/auth.test.ts for canAccessDriverData. Test: driver accessing own data, manager accessing company drivers, admin accessing all drivers, cross-company access denial, and orphaned driver reference.",
+            "files": [
+              "convex/lib/__tests__/auth.test.ts (update)"
+            ],
+            "dependencies": ["T013"],
+            "estimatedMinutes": 60,
+            "testScenarios": 12
+          },
+          {
+            "taskId": "T015",
+            "title": "Test createAuditLog function",
+            "description": "Create tests for compliance audit logging",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Add tests to convex/lib/__tests__/auth.test.ts for createAuditLog. Test: successful log creation, all audit event types, metadata preservation, user tracking, and timestamp accuracy.",
+            "files": [
+              "convex/lib/__tests__/auth.test.ts (update)"
+            ],
+            "dependencies": ["T014"],
+            "estimatedMinutes": 45,
+            "testScenarios": 7
+          },
+          {
+            "taskId": "T016",
+            "title": "Test requireManager function",
+            "description": "Create tests for manager-only validation",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Add tests to convex/lib/__tests__/auth.test.ts for requireManager. Test: valid manager access, admin access (should succeed), driver access denial, and unauthorized user denial.",
+            "files": [
+              "convex/lib/__tests__/auth.test.ts (update)"
+            ],
+            "dependencies": ["T015"],
+            "estimatedMinutes": 30,
+            "testScenarios": 7
+          },
+          {
+            "taskId": "T017",
+            "title": "Test requireAdmin function",
+            "description": "Create tests for admin-only validation",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Add tests to convex/lib/__tests__/auth.test.ts for requireAdmin. Test: valid admin access, manager access denial, driver access denial, and unauthorized user denial.",
+            "files": [
+              "convex/lib/__tests__/auth.test.ts (update)"
+            ],
+            "dependencies": ["T016"],
+            "estimatedMinutes": 30,
+            "testScenarios": 7
+          },
+          {
+            "taskId": "T018",
+            "title": "Test requireCompanyShipment function",
+            "description": "Create tests for shipment access validation",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Add tests to convex/lib/__tests__/auth.test.ts for requireCompanyShipment. Test: manager accessing company shipment, driver accessing assigned shipment, cross-company denial, orphaned shipment reference, and invalid shipment ID.",
+            "files": [
+              "convex/lib/__tests__/auth.test.ts (update)"
+            ],
+            "dependencies": ["T017"],
+            "estimatedMinutes": 60,
+            "testScenarios": 11
+          },
+          {
+            "taskId": "T019",
+            "title": "Verify authentication coverage",
+            "description": "Run coverage report and verify 95%+ for auth module",
+            "delegate": "SUBAGENT:QA-QC-ENGINEER-ENHANCED",
+            "delegatePrompt": "Run 'npx vitest convex/lib/__tests__/auth.test.ts --coverage' and verify that convex/lib/auth.ts has 95%+ coverage. Identify any gaps and create additional tests if needed. Report final coverage percentage.",
+            "files": [
+              "coverage/index.html"
+            ],
+            "dependencies": ["T018"],
+            "estimatedMinutes": 30
+          }
+        ]
+      },
+      {
+        "sprintId": 3,
+        "name": "AI Workflow Tests - Part 1",
+        "week": 3,
+        "priority": "CRITICAL",
+        "tasks": [
+          {
+            "taskId": "T020",
+            "title": "Test autoDispatchFlow - Input validation",
+            "description": "Create tests for autoDispatch input schema validation",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Create ai/flows/__tests__/autoDispatch.test.ts. Test input validation with: valid inputs (companyId, timeWindow, maxRecommendations), invalid companyId, invalid timeWindow format, and boundary conditions for maxRecommendations. Verify Zod schema validation.",
+            "files": [
+              "ai/flows/__tests__/autoDispatch.test.ts"
+            ],
+            "dependencies": ["T006"],
+            "estimatedMinutes": 60,
+            "testScenarios": 8
+          },
+          {
+            "taskId": "T021",
+            "title": "Test autoDispatchFlow - Happy path",
+            "description": "Create tests for successful auto-dispatch execution",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Add tests to ai/flows/__tests__/autoDispatch.test.ts for happy path. Mock flowContext with: getUnassignedShipments returning 3 shipments, getActiveDrivers returning 5 drivers, and calculateRoute returning valid routes. Verify output schema, confidence scores, and recommendation ordering.",
+            "files": [
+              "ai/flows/__tests__/autoDispatch.test.ts (update)"
+            ],
+            "dependencies": ["T020"],
+            "estimatedMinutes": 75,
+            "testScenarios": 6
+          },
+          {
+            "taskId": "T022",
+            "title": "Test autoDispatchFlow - Cost tracking",
+            "description": "Create tests for AI cost calculation and logging",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Add tests to ai/flows/__tests__/autoDispatch.test.ts for cost tracking. Verify: runMutation called with ai_workflow_runs:create, tokens counted correctly, cost calculated accurately, and traceId logged. Test with different token counts.",
+            "files": [
+              "ai/flows/__tests__/autoDispatch.test.ts (update)"
+            ],
+            "dependencies": ["T021"],
+            "estimatedMinutes": 45,
+            "testScenarios": 6
+          },
+          {
+            "taskId": "T023",
+            "title": "Test autoDispatchFlow - Error handling",
+            "description": "Create tests for error scenarios",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Add tests to ai/flows/__tests__/autoDispatch.test.ts for error handling. Test: empty shipments list, empty drivers list, API failures, timeout scenarios, and malformed AI responses. Verify graceful error handling.",
+            "files": [
+              "ai/flows/__tests__/autoDispatch.test.ts (update)"
+            ],
+            "dependencies": ["T022"],
+            "estimatedMinutes": 60,
+            "testScenarios": 6
+          },
+          {
+            "taskId": "T024",
+            "title": "Test fraudDetectionFlow - Input validation",
+            "description": "Create tests for fraud detection input validation",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Create ai/flows/__tests__/fraudDetection.test.ts. Test input validation with: valid driverId and timeRange, invalid driverId, invalid timeRange (end before start), and boundary conditions. Verify Zod schema validation.",
+            "files": [
+              "ai/flows/__tests__/fraudDetection.test.ts"
+            ],
+            "dependencies": ["T006"],
+            "estimatedMinutes": 45,
+            "testScenarios": 7
+          },
+          {
+            "taskId": "T025",
+            "title": "Test fraudDetectionFlow - Teleportation detection",
+            "description": "Create tests for GPS teleportation fraud detection",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Add tests to ai/flows/__tests__/fraudDetection.test.ts for teleportation. Mock GPS logs showing: impossible speed (>200 km/h), large distance jumps, and normal movement. Verify fraud detection, confidence scoring, and exception creation.",
+            "files": [
+              "ai/flows/__tests__/fraudDetection.test.ts (update)"
+            ],
+            "dependencies": ["T024"],
+            "estimatedMinutes": 60,
+            "testScenarios": 6
+          },
+          {
+            "taskId": "T026",
+            "title": "Test fraudDetectionFlow - Mock location detection",
+            "description": "Create tests for mock location flag detection",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Add tests to ai/flows/__tests__/fraudDetection.test.ts for mock location. Test: isMockLocation=true in GPS logs, pattern detection (multiple mock flags), and normal GPS logs. Verify proper exception creation with evidence.",
+            "files": [
+              "ai/flows/__tests__/fraudDetection.test.ts (update)"
+            ],
+            "dependencies": ["T025"],
+            "estimatedMinutes": 45,
+            "testScenarios": 5
+          },
+          {
+            "taskId": "T027",
+            "title": "Test fraudDetectionFlow - VPN detection",
+            "description": "Create tests for VPN detection",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Add tests to ai/flows/__tests__/fraudDetection.test.ts for VPN detection. Test: isVPNDetected=true in GPS logs, VPN pattern detection, and normal connections. Verify exception severity (critical for VPN).",
+            "files": [
+              "ai/flows/__tests__/fraudDetection.test.ts (update)"
+            ],
+            "dependencies": ["T026"],
+            "estimatedMinutes": 45,
+            "testScenarios": 5
+          }
+        ]
+      },
+      {
+        "sprintId": 4,
+        "name": "AI Workflow Tests - Part 2",
+        "week": 4,
+        "priority": "CRITICAL",
+        "tasks": [
+          {
+            "taskId": "T028",
+            "title": "Test managerAssistantFlow - Chat interface",
+            "description": "Create tests for conversational AI assistant",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Create ai/flows/__tests__/managerAssistant.test.ts. Test: valid natural language queries, invalid queries, context preservation across messages, and response streaming. Verify output schema with answers and sources.",
+            "files": [
+              "ai/flows/__tests__/managerAssistant.test.ts"
+            ],
+            "dependencies": ["T006"],
+            "estimatedMinutes": 60,
+            "testScenarios": 8
+          },
+          {
+            "taskId": "T029",
+            "title": "Test managerAssistantFlow - Query types",
+            "description": "Create tests for different query types",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Add tests to ai/flows/__tests__/managerAssistant.test.ts for query types. Test: shipment status queries, driver location queries, fleet statistics queries, and ambiguous queries. Verify correct tool usage.",
+            "files": [
+              "ai/flows/__tests__/managerAssistant.test.ts (update)"
+            ],
+            "dependencies": ["T028"],
+            "estimatedMinutes": 60,
+            "testScenarios": 6
+          },
+          {
+            "taskId": "T030",
+            "title": "Test predictiveMaintenanceFlow - RAG queries",
+            "description": "Create tests for RAG-based maintenance predictions",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Create ai/flows/__tests__/predictiveMaintenance.test.ts. Test: valid vehicleId queries, vector similarity search, knowledge retrieval, and maintenance predictions. Verify RAG system integration.",
+            "files": [
+              "ai/flows/__tests__/predictiveMaintenance.test.ts"
+            ],
+            "dependencies": ["T006"],
+            "estimatedMinutes": 60,
+            "testScenarios": 7
+          },
+          {
+            "taskId": "T031",
+            "title": "Test AI Tools - Convex access",
+            "description": "Create tests for Genkit Convex tools",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Create ai/tools/__tests__/convexTools.test.ts. Test getUnassignedShipments and getActiveDrivers tools. Verify: correct Convex queries called, proper data transformation, and error handling. Mock runQuery appropriately.",
+            "files": [
+              "ai/tools/__tests__/convexTools.test.ts"
+            ],
+            "dependencies": ["T006"],
+            "estimatedMinutes": 45,
+            "testScenarios": 8
+          },
+          {
+            "taskId": "T032",
+            "title": "Test AI Tools - Traffic patterns",
+            "description": "Create tests for traffic pattern RAG tool",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Create ai/tools/__tests__/trafficTools.test.ts. Test getTrafficPatterns tool. Verify: vector similarity search called, proper query construction, and formatted traffic data returned. Mock RAG system.",
+            "files": [
+              "ai/tools/__tests__/trafficTools.test.ts"
+            ],
+            "dependencies": ["T006"],
+            "estimatedMinutes": 45,
+            "testScenarios": 6
+          },
+          {
+            "taskId": "T033",
+            "title": "Verify AI workflow coverage",
+            "description": "Run coverage report and verify 90%+ for AI flows",
+            "delegate": "SUBAGENT:QA-QC-ENGINEER-ENHANCED",
+            "delegatePrompt": "Run 'npx vitest ai/flows/__tests__/ --coverage' and verify that ai/flows/ has 90%+ coverage. Also verify ai/tools/ has 85%+ coverage. Identify any gaps and create additional tests if needed. Report final coverage percentages.",
+            "files": [
+              "coverage/index.html"
+            ],
+            "dependencies": ["T023", "T027", "T029", "T030", "T031", "T032"],
+            "estimatedMinutes": 45
+          }
+        ]
+      },
+      {
+        "sprintId": 5,
+        "name": "GPS & Fraud Detection Tests",
+        "week": 5,
+        "priority": "HIGH",
+        "tasks": [
+          {
+            "taskId": "T034",
+            "title": "Test GPS log mutations",
+            "description": "Create tests for logGPSPoint and batchLogGPSPoints",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Create convex/gps_logs/__tests__/mutations.test.ts. Test logGPSPoint: valid GPS point, invalid coordinates, missing fields. Test batchLogGPSPoints: multiple points, empty array, validation, and efficiency. Verify teleportation checks triggered.",
+            "files": [
+              "convex/gps_logs/__tests__/mutations.test.ts"
+            ],
+            "dependencies": ["T005"],
+            "estimatedMinutes": 75,
+            "testScenarios": 14
+          },
+          {
+            "taskId": "T035",
+            "title": "Test fraud flagging mutations",
+            "description": "Create tests for markMockLocation and markVPNDetected",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Add tests to convex/gps_logs/__tests__/mutations.test.ts for fraud flagging. Test markMockLocation: valid driverId, exception creation, audit logging. Test markVPNDetected: valid driverId, critical severity, audit logging.",
+            "files": [
+              "convex/gps_logs/__tests__/mutations.test.ts (update)"
+            ],
+            "dependencies": ["T034"],
+            "estimatedMinutes": 60,
+            "testScenarios": 10
+          },
+          {
+            "taskId": "T036",
+            "title": "Test GPS query functions",
+            "description": "Create tests for GPS data retrieval queries",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Create convex/gps_logs/__tests__/queries.test.ts. Test getLatestGPSPoint, getGPSByTimeRange, and getRouteHistory. Verify: correct data retrieval, time filtering, driver filtering, and authentication checks.",
+            "files": [
+              "convex/gps_logs/__tests__/queries.test.ts"
+            ],
+            "dependencies": ["T034"],
+            "estimatedMinutes": 60,
+            "testScenarios": 12
+          },
+          {
+            "taskId": "T037",
+            "title": "Verify GPS coverage",
+            "description": "Run coverage report and verify 90%+ for GPS module",
+            "delegate": "SUBAGENT:QA-QC-ENGINEER-ENHANCED",
+            "delegatePrompt": "Run 'npx vitest convex/gps_logs/__tests__/ --coverage' and verify that convex/gps_logs/ has 90%+ coverage. Identify any gaps and create additional tests if needed. Report final coverage percentage.",
+            "files": [
+              "coverage/index.html"
+            ],
+            "dependencies": ["T035", "T036"],
+            "estimatedMinutes": 30
+          }
+        ]
+      },
+      {
+        "sprintId": 6,
+        "name": "Shipment Lifecycle Tests",
+        "week": 6,
+        "priority": "HIGH",
+        "tasks": [
+          {
+            "taskId": "T038",
+            "title": "Test shipment CRUD operations",
+            "description": "Create tests for createShipment and updateStatus mutations",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Create convex/shipments/__tests__/mutations.test.ts. Test createShipment: valid shipment, invalid coordinates, missing fields, company validation. Test updateStatus: valid state transitions, invalid transitions, authorization. Verify audit logging.",
+            "files": [
+              "convex/shipments/__tests__/mutations.test.ts"
+            ],
+            "dependencies": ["T005"],
+            "estimatedMinutes": 90,
+            "testScenarios": 18
+          },
+          {
+            "taskId": "T039",
+            "title": "Test driver assignment and POD",
+            "description": "Create tests for assignDriver and submitPOD mutations",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Add tests to convex/shipments/__tests__/mutations.test.ts. Test assignDriver: valid assignment, driver availability check, authorization. Test submitPOD: valid POD with photo/signature, geofence validation, invalid geofence (warn but allow), audit logging.",
+            "files": [
+              "convex/shipments/__tests__/mutations.test.ts (update)"
+            ],
+            "dependencies": ["T038"],
+            "estimatedMinutes": 90,
+            "testScenarios": 16
+          },
+          {
+            "taskId": "T040",
+            "title": "Test shipment queries",
+            "description": "Create tests for shipment retrieval queries",
+            "delegate": "SUBAGENT:FULLSTACK-DEVELOPER",
+            "delegatePrompt": "Create convex/shipments/__tests__/queries.test.ts. Test listPendingShipments, getShipmentsByDriver, and getShipmentById. Verify: multi-tenancy isolation, authorization, filtering, and pagination.",
+            "files": [
+              "convex/shipments/__tests__/queries.test.ts"
+            ],
+            "dependencies": ["T038"],
+            "estimatedMinutes": 60,
+            "testScenarios": 14
+          },
+          {
+            "taskId": "T041",
+            "title": "Verify shipment coverage",
+            "description": "Run coverage report and verify 85%+ for shipments module",
+            "delegate": "SUBAGENT:QA-QC-ENGINEER-ENHANCED",
+            "delegatePrompt": "Run 'npx vitest convex/shipments/__tests__/ --coverage' and verify that convex/shipments/ has 85%+ coverage. Identify any gaps and create additional tests if needed. Report final coverage percentage.",
+            "files": [
+              "coverage/index.html"
+            ],
+            "dependencies": ["T039", "T040"],
+            "estimatedMinutes": 30
+          }
+        ]
+      },
+      {
+        "sprintId": 7,
+        "name": "Final Coverage Verification",
+        "week": 10,
+        "priority": "MEDIUM",
+        "tasks": [
+          {
+            "taskId": "T042",
+            "title": "Full coverage analysis and gap filling",
+            "description": "Run complete coverage report and fill remaining gaps",
+            "delegate": "SUBAGENT:QA-QC-ENGINEER-ENHANCED",
+            "delegatePrompt": "Run 'npx vitest --coverage' for entire project. Analyze coverage report and identify: (1) Files below 80% coverage, (2) Critical uncovered lines, (3) Missing edge cases. Create additional tests to reach 80%+ overall coverage. Document all changes.",
+            "files": [
+              "coverage/final-report.md"
+            ],
+            "dependencies": ["T019", "T033", "T037", "T041"],
+            "estimatedMinutes": 120
+          }
+        ]
+      }
+    ]
+  }
+}

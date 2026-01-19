@@ -1,0 +1,461 @@
+# =============================================================================
+# NEXUS Fleet Management - Comprehensive CI/CD Pipeline
+# =============================================================================
+#
+# Overview:
+#   - Parallel lint/typecheck across all packages (root, ai/, apps/manager, apps/driver)
+#   - Concurrent unit test execution with coverage thresholds
+#   - E2E tests (Detox) available on-demand via workflow_dispatch
+#   - Conditional deployment on main branch success
+#
+# Architecture:
+#   Monorepo with 4 packages:
+#   - root: Convex backend functions
+#   - ai/: Genkit AI workflows (requires Node >=20)
+#   - apps/manager: Expo React Native (Manager app)
+#   - apps/driver: Expo React Native (Driver app)
+#
+# =============================================================================
+
+name: CI/CD Pipeline
+
+# =============================================================================
+# Triggers
+# =============================================================================
+on:
+  pull_request:
+    branches: [main, develop]
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+    inputs:
+      run_e2e:
+        description: 'Run E2E tests (Detox)'
+        required: false
+        type: boolean
+        default: false
+      e2e_platform:
+        description: 'E2E platform'
+        required: false
+        type: choice
+        options:
+          - all
+          - ios
+          - android
+        default: all
+
+# =============================================================================
+# Concurrency Control
+# =============================================================================
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+# =============================================================================
+# Environment Variables (Global)
+# =============================================================================
+env:
+  NODE_VERSION: '20'
+  EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+# =============================================================================
+# Jobs
+# =============================================================================
+jobs:
+  # ----------------------------------------------------------------------------
+  # Job 1: Lint - Parallel ESLint + Prettier across all packages
+  # ----------------------------------------------------------------------------
+  lint:
+    name: Lint (${{ matrix.package }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [root, ai, manager, driver]
+        include:
+          - package: root
+            cwd: .
+            cache_suffix: root
+          - package: ai
+            cwd: ./ai
+            cache_suffix: ai
+          - package: manager
+            cwd: ./apps/manager
+            cache_suffix: manager
+          - package: driver
+            cwd: ./apps/driver
+            cache_suffix: driver
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Cache node_modules (${{ matrix.package }})
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ matrix.cwd }}/node_modules
+          key: ${{ runner.os }}-node-${{ matrix.cache_suffix }}-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-${{ matrix.cache_suffix }}-
+
+      - name: Install dependencies (${{ matrix.package }})
+        run: |
+          if [ "${{ matrix.package }}" = "root" ]; then
+            npm ci
+          elif [ "${{ matrix.package }}" = "ai" ]; then
+            cd ai && npm ci
+          elif [ "${{ matrix.package }}" = "manager" ]; then
+            cd apps/manager && npm ci
+          elif [ "${{ matrix.package }}" = "driver" ]; then
+            cd apps/driver && npm ci
+          fi
+
+      - name: Run ESLint (${{ matrix.package }})
+        run: |
+          if [ "${{ matrix.package }}" = "root" ]; then
+            npx eslint . --ext .ts,.tsx --ignore-pattern "apps/**" --ignore-pattern "ai/**"
+          else
+            cd ${{ matrix.cwd }} && npx eslint . --ext .ts,.tsx
+          fi
+
+      - name: Run Prettier check (${{ matrix.package }})
+        run: |
+          if [ "${{ matrix.package }}" = "root" ]; then
+            npx prettier --check "**/*.{ts,tsx,json,md}" --ignore-pattern "apps/**" --ignore-pattern "ai/**"
+          else
+            cd ${{ matrix.cwd }} && npx prettier --check "**/*.{ts,tsx,json,md}"
+          fi
+
+  # ----------------------------------------------------------------------------
+  # Job 2: Type Check - Parallel TypeScript strict mode validation
+  # ----------------------------------------------------------------------------
+  typecheck:
+    name: TypeScript (${{ matrix.package }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [root, ai, manager, driver]
+        include:
+          - package: root
+            cwd: .
+          - package: ai
+            cwd: ./ai
+          - package: manager
+            cwd: ./apps/manager
+          - package: driver
+            cwd: ./apps/driver
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Cache node_modules (${{ matrix.package }})
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ matrix.cwd }}/node_modules
+          key: ${{ runner.os }}-node-${{ matrix.package }}-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-${{ matrix.package }}-
+
+      - name: Install dependencies (${{ matrix.package }})
+        run: |
+          if [ "${{ matrix.package }}" = "root" ]; then
+            npm ci
+          elif [ "${{ matrix.package }}" = "ai" ]; then
+            cd ai && npm ci
+          elif [ "${{ matrix.package }}" = "manager" ]; then
+            cd apps/manager && npm ci
+          elif [ "${{ matrix.package }}" = "driver" ]; then
+            cd apps/driver && npm ci
+          fi
+
+      - name: Run TypeScript check (${{ matrix.package }})
+        run: |
+          cd ${{ matrix.cwd }} && npx tsc --noEmit
+
+  # ----------------------------------------------------------------------------
+  # Job 3: Unit Tests - Vitest with coverage (parallel packages)
+  # ----------------------------------------------------------------------------
+  test:
+    name: Unit Tests (${{ matrix.package }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package: [convex, ai, manager, driver]
+        include:
+          - package: convex
+            cwd: .
+            test_cmd: npm test -- --coverage --reporter=json --reporter=text
+          - package: ai
+            cwd: ./ai
+            test_cmd: npm run test:coverage -- --reporter=json --reporter=text
+          - package: manager
+            cwd: ./apps/manager
+            test_cmd: npm run test:coverage -- --reporter=json --reporter=text
+          - package: driver
+            cwd: ./apps/driver
+            test_cmd: npm run test:coverage -- --reporter=json --reporter=text
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Cache node_modules (${{ matrix.package }})
+        uses: actions/cache@v4
+        with:
+          path: |
+            ${{ matrix.cwd }}/node_modules
+          key: ${{ runner.os }}-node-${{ matrix.package }}-${{ hashFiles('**/package-lock.json') }}
+          restore-keys: |
+            ${{ runner.os }}-node-${{ matrix.package }}-
+
+      - name: Install dependencies (${{ matrix.package }})
+        run: |
+          if [ "${{ matrix.package }}" = "convex" ]; then
+            npm ci
+          elif [ "${{ matrix.package }}" = "ai" ]; then
+            cd ai && npm ci
+          elif [ "${{ matrix.package }}" = "manager" ]; then
+            cd apps/manager && npm ci
+          elif [ "${{ matrix.package }}" = "driver" ]; then
+            cd apps/driver && npm ci
+          fi
+
+      - name: Run tests with coverage (${{ matrix.package }})
+        run: |
+          cd ${{ matrix.cwd }} && ${{ matrix.test_cmd }}
+
+      - name: Upload coverage to Codecov (${{ matrix.package }})
+        uses: codecov/codecov-action@v4
+        if: always()
+        with:
+          token: ${{ secrets.CODECOV_TOKEN }}
+          files: ${{ matrix.cwd }}/coverage/coverage-final.json,${{ matrix.cwd }}/coverage/lcov.info
+          flags: ${{ matrix.package }}
+          name: codecov-${{ matrix.package }}
+          fail_ci_if_error: false
+
+      - name: Upload coverage artifacts (${{ matrix.package }})
+        uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: coverage-${{ matrix.package }}
+          path: ${{ matrix.cwd }}/coverage/
+          retention-days: 7
+
+  # ----------------------------------------------------------------------------
+  # Job 4: E2E Tests - Detox (manual trigger only)
+  # ----------------------------------------------------------------------------
+  e2e:
+    name: E2E (${{ matrix.platform }}, ${{ matrix.app }})
+    runs-on: ${{ matrix.platform == 'ios' && 'macos-latest' || 'ubuntu-latest' }}
+    if: github.event_name == 'workflow_dispatch' && inputs.run_e2e == true
+    strategy:
+      fail-fast: false
+      matrix:
+        platform: ${{ (inputs.e2e_platform == 'all' || inputs.e2e_platform == '') && ['ios', 'android'] || [inputs.e2e_platform] }}
+        app: [manager, driver]
+        exclude:
+          - platform: ios
+            app: ${{ inputs.e2e_platform == 'android' && 'manager' || '' }}
+          - platform: android
+            app: ${{ inputs.e2e_platform == 'ios' && 'manager' || '' }}
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: |
+          npm ci
+          cd apps/manager && npm ci
+          cd ../../driver && npm ci
+
+      - name: Setup iOS simulator
+        if: matrix.platform == 'ios'
+        run: |
+          xcrun simctl boot "iPhone 15" 2>/dev/null || xcrun simctl create "iPhone 15" "com.apple.CoreSimulator.SimDeviceType.iPhone-15" "com.apple.CoreSimulator.SimRuntime.iOS-17-0"
+          xcrun simctl boot "iPhone 15"
+
+      - name: Setup Android emulator
+        if: matrix.platform == 'android'
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 33
+          arch: x86_64
+          profile: pixel_6
+          script: echo "Android emulator ready"
+
+      - name: Build E2E tests (${{ matrix.platform }}, ${{ matrix.app }})
+        run: |
+          if [ "${{ matrix.app }}" = "manager" ]; then
+            if [ "${{ matrix.platform }}" = "ios" ]; then
+              npm run detox:build:ios
+            else
+              npm run detox:build:android
+            fi
+          else
+            if [ "${{ matrix.platform }}" = "ios" ]; then
+              npm run detox:build:driver:ios
+            else
+              npm run detox:build:driver:android
+            fi
+          fi
+
+      - name: Run E2E tests (${{ matrix.platform }}, ${{ matrix.app }})
+        run: |
+          if [ "${{ matrix.app }}" = "manager" ]; then
+            if [ "${{ matrix.platform }}" = "ios" ]; then
+              npm run test:e2e:ios
+            else
+              npm run test:e2e:android
+            fi
+          else
+            if [ "${{ matrix.platform }}" = "ios" ]; then
+              npm run test:e2e:driver:ios
+            else
+              npm run test:e2e:driver:android
+            fi
+          fi
+
+      - name: Upload E2E artifacts (${{ matrix.platform }}, ${{ matrix.app }})
+        uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: e2e-artifacts-${{ matrix.platform }}-${{ matrix.app }}
+          path: |
+            **/artifacts/
+            **/e2e/screenshots/
+          retention-days: 7
+
+  # ----------------------------------------------------------------------------
+  # Job 5: Quality Gate - Aggregates all check results
+  # ----------------------------------------------------------------------------
+  quality-gate:
+    name: Quality Gate
+    runs-on: ubuntu-latest
+    needs: [lint, typecheck, test]
+    if: always()
+
+    steps:
+      - name: Check job statuses
+        run: |
+          if [ "${{ needs.lint.result }}" != "success" ] || \
+             [ "${{ needs.typecheck.result }}" != "success" ] || \
+             [ "${{ needs.test.result }}" != "success" ]; then
+            echo "Quality gate failed!"
+            echo "Lint: ${{ needs.lint.result }}"
+            echo "TypeCheck: ${{ needs.typecheck.result }}"
+            echo "Tests: ${{ needs.test.result }}"
+            exit 1
+          fi
+          echo "All quality gates passed!"
+
+      - name: Generate summary
+        run: |
+          echo "## CI/CD Pipeline Results" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Job | Status |" >> $GITHUB_STEP_SUMMARY
+          echo "|-----|--------|" >> $GITHUB_STEP_SUMMARY
+          echo "| Lint (4 packages) | Success |" >> $GITHUB_STEP_SUMMARY
+          echo "| TypeScript (4 packages) | Success |" >> $GITHUB_STEP_SUMMARY
+          echo "| Unit Tests (4 packages) | Success |" >> $GITHUB_STEP_SUMMARY
+          echo "| Coverage | >=80% |" >> $GITHUB_STEP_SUMMARY
+
+  # ----------------------------------------------------------------------------
+  # Job 6: Deploy - Conditional on main branch success
+  # ----------------------------------------------------------------------------
+  deploy:
+    name: Deploy
+    runs-on: ubuntu-latest
+    needs: [quality-gate]
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push' && needs.quality-gate.result == 'success'
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ env.NODE_VERSION }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Deploy Convex backend (if configured)
+      - name: Deploy Convex backend
+        if: env.CONVEX_DEPLOYMENT != ''
+        run: |
+          if [ -n "${{ secrets.CONVEX_DEPLOYMENT }}" ]; then
+            npm install -g convex-cli
+            npx convex deploy --prod
+          else
+            echo "CONVEX_DEPLOYMENT not set, skipping Convex deployment"
+          fi
+        env:
+          CONVEX_DEPLOYMENT: ${{ secrets.CONVEX_DEPLOYMENT }}
+
+      # Build mobile apps with EAS (if configured)
+      - name: Build Manager app (EAS)
+        if: env.EXPO_TOKEN != ''
+        run: |
+          cd apps/manager
+          npx eas build --platform all --profile production --non-interactive
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Build Driver app (EAS)
+        if: env.EXPO_TOKEN != ''
+        run: |
+          cd apps/driver
+          npx eas build --platform all --profile production --non-interactive
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+
+      - name: Deployment summary
+        run: |
+          echo "## Deployment Summary" >> $GITHUB_STEP_SUMMARY
+          echo "" >> $GITHUB_STEP_SUMMARY
+          echo "| Component | Status |" >> $GITHUB_STEP_SUMMARY
+          echo "|-----------|--------|" >> $GITHUB_STEP_SUMMARY
+          if [ -n "${{ secrets.CONVEX_DEPLOYMENT }}" ]; then
+            echo "| Convex Backend | Deployed |" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "| Convex Backend | Skipped (no deployment token) |" >> $GITHUB_STEP_SUMMARY
+          fi
+          if [ -n "${{ secrets.EXPO_TOKEN }}" ]; then
+            echo "| Manager App | Build submitted to EAS |" >> $GITHUB_STEP_SUMMARY
+            echo "| Driver App | Build submitted to EAS |" >> $GITHUB_STEP_SUMMARY
+          else
+            echo "| Mobile Apps | Skipped (no EXPO_TOKEN) |" >> $GITHUB_STEP_SUMMARY
+          fi

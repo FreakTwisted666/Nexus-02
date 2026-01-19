@@ -1,0 +1,60 @@
+{
+  "version": "1.0.0",
+  "steps": [
+    {
+      "action": "Classify: TypeScript, Convex, Runtime, or Build",
+      "description": "Determine error source",
+      "name": "Identify Error Type"
+    },
+    {
+      "action": "Document exact reproduction steps",
+      "description": "Create bug report",
+      "name": "Reproduce Consistently"
+    },
+    {
+      "action": "Run tsc, convex dev, expo doctor",
+      "description": "Quick diagnostic commands",
+      "name": "Check Common Causes"
+    },
+    {
+      "action": "Binary search debugging",
+      "description": "Narrow down root cause",
+      "name": "Isolate Problem"
+    },
+    {
+      "action": "Implement solution with edge case consideration",
+      "description": "Fix the issue",
+      "name": "Apply Fix"
+    },
+    {
+      "action": "Store in Brain MCP memory",
+      "description": "Record for future reference",
+      "name": "Document Resolution"
+    }
+  ],
+  "continueOnError": false,
+  "id": "custom-c97e2397",
+  "name": "Debug Workflow",
+  "description": "Systematic debugging workflow for TypeScript, Convex, and React Native errors",
+  "category": "custom",
+  "requiredTools": [
+    null
+  ],
+  "globalParameters": {
+    "directory": "",
+    "featureName": "",
+    "featureDescription": "",
+    "priority": "normal"
+  },
+  "tags": [
+    "development",
+    "feature",
+    "full-stack",
+    "debug",
+    "typescript",
+    "convex",
+    "react-native"
+  ],
+  "createdAt": "2026-01-16T15:44:01.169Z",
+  "updatedAt": "2026-01-16T15:44:01.170Z"
+}

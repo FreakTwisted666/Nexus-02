@@ -1,0 +1,65 @@
+{
+  "name": "nexus-fleet",
+  "version": "1.0.0",
+  "description": "NEXUS - AI-native fleet management platform for last-mile logistics",
+  "private": true,
+  "workspaces": [
+    "apps/*"
+  ],
+  "scripts": {
+    "prepare": "husky install",
+    "lint": "eslint . --ext .ts,.tsx --ignore-pattern \"apps/**\" && cd apps/manager && eslint . --ext .ts,.tsx && cd ../driver && eslint . --ext .ts,.tsx",
+    "lint:fix": "eslint . --ext .ts,.tsx --fix --ignore-pattern \"apps/**\" && cd apps/manager && eslint . --ext .ts,.tsx --fix && cd ../driver && eslint . --ext .ts,.tsx --fix",
+    "format": "prettier --write \"**/*.{ts,tsx,json,md}\"",
+    "format:check": "prettier --check \"**/*.{ts,tsx,json,md}\"",
+    "type-check": "node scripts/type-check.js",
+    "quality": "npm run lint && npm run format:check && npm run type-check && npm test",
+    "test": "cd apps/manager && npm test && cd ../../apps/driver && npm test",
+    "test:precommit": "node scripts/staged-tests.js --run",
+    "clean": "rm -rf node_modules apps/*/node_modules",
+    "install:all": "npm install && cd apps/manager && npm install && cd ../driver && npm install",
+    "test:ci": "npm run test:coverage && npm run coverage:check",
+    "test:changed": "git diff --name-only HEAD~1 | grep -E '\\.(test|spec)\\.(ts|tsx)$' | xargs npm test --",
+    "test:e2e:ios": "detox test --configuration=manager.ios.sim.debug",
+    "test:e2e:android": "detox test --configuration=manager.android.emu.debug",
+    "test:e2e:driver:ios": "detox test --configuration=driver.ios.sim.debug",
+    "test:e2e:driver:android": "detox test --configuration=driver.android.emu.debug",
+    "test:coverage": "cd apps/manager && npm run test:coverage && cd ../../apps/driver && npm run test:coverage",
+    "coverage:check": "cd apps/manager && npm run coverage:check && cd ../../apps/driver && npm run coverage:check",
+    "detox:build:ios": "detox build --configuration=manager.ios.sim.debug",
+    "detox:build:android": "detox build --configuration=manager.android.emu.debug",
+    "detox:build:driver:ios": "detox build --configuration=driver.ios.sim.debug",
+    "detox:build:driver:android": "detox build --configuration=driver.android.emu.debug",
+    "detox:clean": "detox clean --frameworks"
+  },
+  "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^8.53.0",
+    "@typescript-eslint/parser": "^8.53.0",
+    "detox": "^20.14.0",
+    "eslint": "^8.57.1",
+    "eslint-config-prettier": "^10.1.8",
+    "eslint-plugin-import": "^2.32.0",
+    "eslint-plugin-react": "^7.37.5",
+    "eslint-plugin-react-hooks": "^7.0.1",
+    "eslint-plugin-react-native": "^5.0.0",
+    "husky": "^9.0.0",
+    "jest-circus": "^29.7.0",
+    "jest-environment-node": "^29.7.0",
+    "lint-staged": "^15.0.0",
+    "prettier": "^3.8.0"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  },
+  "lint-staged": {
+    "*.{ts,tsx}": [
+      "node scripts/lint-staged-eslint.js",
+      "prettier --write",
+      "npm run type-check --"
+    ],
+    "*.{test.ts,test.tsx,spec.ts,spec.tsx}": [
+      "node scripts/staged-tests.js --run"
+    ]
+  }
+}

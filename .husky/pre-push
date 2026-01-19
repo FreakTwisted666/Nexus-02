@@ -1,0 +1,25 @@
+#!/bin/sh
+. "$(dirname "$0")/_/husky.sh"
+
+echo "Running pre-push validation..."
+echo "⚠️  This may take 1-4 minutes. Comprehensive validation in progress!"
+
+# Run full test suite
+echo "Running full test suite..."
+npm test
+
+if [ $? -ne 0 ]; then
+  echo "❌ Tests failed. Fix failures before pushing."
+  exit 1
+fi
+
+# Run TypeScript check across all packages
+echo "Running TypeScript type check (4 projects)..."
+npm run type-check
+
+if [ $? -ne 0 ]; then
+  echo "❌ TypeScript errors found. Fix type errors before pushing."
+  exit 1
+fi
+
+echo "✅ Pre-push validation passed!"

@@ -1,0 +1,36 @@
+{
+  "version": "1.0.0",
+  "steps": [
+    "Read PRD.md or task file",
+    "Identify unchecked tasks (- [ ])",
+    "Execute AI agent (Claude/Gemini) on next task",
+    "Agent implements and marks task [x]",
+    "Loop until all tasks complete"
+  ],
+  "continueOnError": false,
+  "id": "custom-4f657641",
+  "name": "ralphy-autonomous-runner",
+  "description": "Autonomous PRD task runner using Claude Code or Gemini CLI in a loop until all tasks are complete (Ralphy-style)",
+  "category": "custom",
+  "requiredTools": [
+    null
+  ],
+  "globalParameters": {
+    "directory": "",
+    "featureName": "",
+    "featureDescription": "",
+    "priority": "normal"
+  },
+  "tags": [
+    "development",
+    "feature",
+    "full-stack",
+    "ralphy",
+    "autonomous",
+    "claude-code",
+    "gemini",
+    "prd"
+  ],
+  "createdAt": "2026-01-17T10:28:17.288Z",
+  "updatedAt": "2026-01-17T10:28:17.289Z"
+}

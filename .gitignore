@@ -1,0 +1,144 @@
+# =====================================================
+# NEXUS-02 - Comprehensive .gitignore
+# =====================================================
+
+# -----------------------------------------------------
+# Dependencies
+# -----------------------------------------------------
+node_modules/
+.pnp
+.pnp.js
+
+# -----------------------------------------------------
+# Build & Output
+# -----------------------------------------------------
+dist/
+build/
+.expo/
+*.tsbuildinfo
+.next/
+out/
+
+# -----------------------------------------------------
+# Testing & Coverage
+# -----------------------------------------------------
+coverage/
+.nyc_output/
+*.lcov
+test-results/
+playwright-report/
+.c8_output/
+
+# -----------------------------------------------------
+# Environment & Secrets
+# -----------------------------------------------------
+.env
+.env.local
+.env.*.local
+.env.production
+.env.development.local
+.env.test.local
+*.pem
+
+# -----------------------------------------------------
+# IDE & Editor
+# -----------------------------------------------------
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+
+# -----------------------------------------------------
+# OS Generated
+# -----------------------------------------------------
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+.Spotlight-V100
+.Trashes
+nul
+
+# -----------------------------------------------------
+# Logs
+# -----------------------------------------------------
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+lerna-debug.log*
+
+# -----------------------------------------------------
+# AI Agent Directories (Local State)
+# -----------------------------------------------------
+# Claude Code local files
+.claude/*.local.md
+.claude/conversations/
+
+# Gemini local state
+.gemini/conversations/
+.gemini/hooks/
+
+# AgentOS (Brain MCP cache/state)
+.agentos/cache/
+.agentos/sessions/
+.agentos/memory/
+.agentos/tasks.json
+.agentos/state.json
+
+# -----------------------------------------------------
+# Temporary Documentation (Task Reports)
+# -----------------------------------------------------
+# Task completion reports (auto-generated)
+docs/TASK_*.md
+docs/*_REPORT.md
+docs/*_SUMMARY.md
+
+# Orchestration plans (session-specific)
+orchestration_plan.md
+.agentos/orchestration_plan.md
+
+# Implementation summaries (should be in PRs, not repo)
+docs/*_IMPLEMENTATION_SUMMARY.md
+
+# Quick reference guides that are auto-generated
+docs/*_QUICK_REFERENCE.md
+docs/COVERAGE_QUICK_REFERENCE.md
+
+# Stale/duplicate directories (typos)
+CUsersTwistedDesktopNexus-02docs/
+CUsersTwistedDesktopNexus-02scripts/
+
+# -----------------------------------------------------
+# Expo / React Native
+# -----------------------------------------------------
+apps/*/android/
+apps/*/ios/
+apps/*/.expo/
+*.hprof
+
+# EAS Build
+.eas/
+
+# Metro
+.metro-health-check*
+
+# -----------------------------------------------------
+# TypeScript
+# -----------------------------------------------------
+*.tsbuildinfo
+tsconfig.tsbuildinfo
+
+# -----------------------------------------------------
+# Convex (keep schema, exclude generated)
+# -----------------------------------------------------
+convex/_generated/
+
+# -----------------------------------------------------
+# Miscellaneous
+# -----------------------------------------------------
+*.local
+*.tmp
+*.temp
+.cache/

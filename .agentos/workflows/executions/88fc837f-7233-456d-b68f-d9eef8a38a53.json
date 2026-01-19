@@ -1,0 +1,73 @@
+{
+  "executionId": "88fc837f-7233-456d-b68f-d9eef8a38a53",
+  "workflowId": "custom-87d9121c",
+  "workflowVersion": "1.0.0",
+  "directory": "C:\\Users\\Twisted\\Desktop\\Nexus-02",
+  "status": "failed",
+  "startedAt": "2026-01-17T20:15:22.575Z",
+  "steps": [
+    {
+      "status": "failed",
+      "attempts": 1,
+      "startedAt": "2026-01-17T20:15:22.576Z",
+      "completedAt": "2026-01-17T20:15:22.576Z",
+      "durationMs": 0,
+      "error": "Cannot convert undefined or null to object"
+    },
+    {
+      "status": "pending",
+      "attempts": 0
+    },
+    {
+      "status": "pending",
+      "attempts": 0
+    },
+    {
+      "status": "pending",
+      "attempts": 0
+    },
+    {
+      "status": "pending",
+      "attempts": 0
+    },
+    {
+      "status": "pending",
+      "attempts": 0
+    }
+  ],
+  "context": {
+    "directory": "",
+    "featureName": "",
+    "featureDescription": "",
+    "priority": "normal",
+    "executionId": "88fc837f-7233-456d-b68f-d9eef8a38a53",
+    "startedAt": "2026-01-17T20:15:22.575Z"
+  },
+  "result": {
+    "success": false,
+    "completedSteps": 0,
+    "totalSteps": 6,
+    "skippedSteps": 0,
+    "failedSteps": 1,
+    "summary": "Workflow execution FAILED\nCompleted: 0/6 steps, Failed: 1",
+    "outputs": {},
+    "metrics": {
+      "totalDurationMs": 1,
+      "averageStepDurationMs": 0,
+      "totalRetries": 0
+    }
+  },
+  "parameters": {},
+  "errors": [
+    {
+      "error": "Cannot convert undefined or null to object",
+      "timestamp": "2026-01-17T20:15:22.576Z"
+    },
+    {
+      "error": "Step \"undefined\" failed and workflow is configured to stop on error",
+      "timestamp": "2026-01-17T20:15:22.576Z"
+    }
+  ],
+  "completedAt": "2026-01-17T20:15:22.576Z",
+  "durationMs": 1
+}

@@ -1,0 +1,36 @@
+{
+  "version": "1.0.0",
+  "steps": [
+    "PHASE 1: BUILD BLOCKERS (9 tasks) - Fix TypeScript errors preventing compilation: Rename .ts→.tsx files (navigationMocks, convexClient), fix invalid JSX mocks, delete orphaned code in HistoryScreen, fix route-navigation.test.ts syntax",
+    "PHASE 2: TESTING INFRASTRUCTURE (10 tasks) - T001-T010: Set up Vitest configs (root, convex, ai), create test utilities/helpers, create fixtures for Convex and AI, configure coverage reporting, set up Husky pre-push hooks, create GitHub Actions CI workflow",
+    "PHASE 3: AUTHENTICATION & SECURITY (9 tasks) - T011-T019: Test getUserIdentity, getCompanyForUser, requireRole, canAccessDriverData, createAuditLog, requireManager, requireAdmin, requireCompanyShipment, verify 95%+ auth coverage",
+    "PHASE 4: AI WORKFLOW TESTING (14 tasks) - T020-T033: Test autoDispatchFlow (input validation, happy path, cost tracking, errors), test fraudDetectionFlow (teleportation, mock location, VPN detection), test managerAssistantFlow, test predictiveMaintenanceFlow, test AI tools, verify 90%+ AI coverage",
+    "PHASE 5: CORE BACKEND (12 tasks) - Implement useOfflinePOD hook, useRouteNavigation hook, useNotifications hook, create RAG modules (maintenanceGuides, regulations), complete Clerk auth integration, implement GPS/shipment tests T034-T042",
+    "PHASE 6: QUALITY & POLISH (10 tasks) - Create .eslintrc.js with strict rules, create .prettierrc config, add React.memo/useMemo optimizations, add JSDoc docstrings, resolve 18 TODO/FIXME comments, final coverage analysis to achieve 80%+"
+  ],
+  "continueOnError": false,
+  "id": "custom-87d9121c",
+  "name": "nexus-execution-plan",
+  "description": "Prioritized execution plan for 93 pending NEXUS tasks organized into 6 phases: Build Fixes → Testing Infrastructure → Core Backend → Mobile Hooks → Quality Standards → Final Verification",
+  "category": "custom",
+  "requiredTools": [
+    null
+  ],
+  "globalParameters": {
+    "directory": "",
+    "featureName": "",
+    "featureDescription": "",
+    "priority": "normal"
+  },
+  "tags": [
+    "development",
+    "feature",
+    "full-stack",
+    "execution-plan",
+    "priority",
+    "nexus",
+    "sprint"
+  ],
+  "createdAt": "2026-01-17T20:11:44.757Z",
+  "updatedAt": "2026-01-17T20:11:44.760Z"
+}

@@ -1,0 +1,60 @@
+{
+  "version": "1.0.0",
+  "steps": [
+    {
+      "action": "Add tables/fields to convex/schema.ts",
+      "description": "Define new data structures with indexes",
+      "name": "Update Schema"
+    },
+    {
+      "action": "Add query functions with proper args",
+      "description": "Implement read operations",
+      "name": "Create Queries"
+    },
+    {
+      "action": "Add mutation functions with auth checks",
+      "description": "Implement write operations",
+      "name": "Create Mutations"
+    },
+    {
+      "action": "Create actions for external API calls",
+      "description": "Handle side effects outside Convex",
+      "name": "Add Actions"
+    },
+    {
+      "action": "Run npx convex dev to generate types",
+      "description": "Sync with Convex backend",
+      "name": "Export API"
+    },
+    {
+      "action": "Add typed hooks for frontend",
+      "description": "Expose to UI components",
+      "name": "Create React Hooks"
+    }
+  ],
+  "continueOnError": false,
+  "id": "custom-434ed3e3",
+  "name": "Convex Feature Implementation",
+  "description": "Implement a new Convex feature with schema, queries, mutations, and actions",
+  "category": "custom",
+  "requiredTools": [
+    null
+  ],
+  "globalParameters": {
+    "directory": "",
+    "featureName": "",
+    "featureDescription": "",
+    "priority": "normal"
+  },
+  "tags": [
+    "development",
+    "feature",
+    "full-stack",
+    "convex",
+    "backend",
+    "schema",
+    "queries"
+  ],
+  "createdAt": "2026-01-16T15:43:48.898Z",
+  "updatedAt": "2026-01-16T15:43:48.900Z"
+}

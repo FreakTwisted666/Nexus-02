@@ -1,0 +1,54 @@
+{
+  "version": "1.0.0",
+  "steps": [
+    {
+      "action": "Read feature_list.json and project_progress.md",
+      "description": "Understand current status",
+      "name": "Analyze Project State"
+    },
+    {
+      "action": "Get AgentOS status and pending tasks",
+      "description": "Check task queue",
+      "name": "Query Brain MCP"
+    },
+    {
+      "action": "Rank by criticality, dependencies, debt",
+      "description": "Determine next steps",
+      "name": "Identify Priority Work"
+    },
+    {
+      "action": "Create detailed prompt with context and criteria",
+      "description": "Self-contained agent prompt",
+      "name": "Generate Handoff Prompt"
+    },
+    {
+      "action": "Store recommendation in Brain MCP",
+      "description": "Persist for continuity",
+      "name": "Update Memory"
+    }
+  ],
+  "continueOnError": false,
+  "id": "custom-93b228a6",
+  "name": "Prompt Orchestrator",
+  "description": "Project Orchestrator - Recommend best next steps and generate agent handoff prompts",
+  "category": "custom",
+  "requiredTools": [
+    null
+  ],
+  "globalParameters": {
+    "directory": "",
+    "featureName": "",
+    "featureDescription": "",
+    "priority": "normal"
+  },
+  "tags": [
+    "development",
+    "feature",
+    "full-stack",
+    "orchestrator",
+    "prompt",
+    "planning"
+  ],
+  "createdAt": "2026-01-16T15:44:01.217Z",
+  "updatedAt": "2026-01-16T15:44:01.217Z"
+}

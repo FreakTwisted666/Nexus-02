@@ -1,0 +1,38 @@
+{
+  "version": "1.0.0",
+  "steps": [
+    "Get pending tasks from Brain MCP (agentos_task action=list)",
+    "Select highest priority task",
+    "Execute AI agent (Claude /orchestrator or Gemini)",
+    "Agent implements task and commits",
+    "Mark task complete (agentos_task action=complete)",
+    "Loop until no pending tasks remain"
+  ],
+  "continueOnError": false,
+  "id": "custom-9a26e8cc",
+  "name": "ralphy-brain-mcp",
+  "description": "Autonomous Brain MCP task runner using Claude /orchestrator or Gemini CLI until all tasks complete",
+  "category": "custom",
+  "requiredTools": [
+    null
+  ],
+  "globalParameters": {
+    "directory": "",
+    "featureName": "",
+    "featureDescription": "",
+    "priority": "normal"
+  },
+  "tags": [
+    "development",
+    "feature",
+    "full-stack",
+    "ralphy",
+    "brain-mcp",
+    "orchestrator",
+    "claude",
+    "gemini",
+    "autonomous"
+  ],
+  "createdAt": "2026-01-17T10:30:30.005Z",
+  "updatedAt": "2026-01-17T10:30:30.007Z"
+}
