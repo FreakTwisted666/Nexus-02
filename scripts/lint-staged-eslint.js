@@ -1,6 +1,7 @@
 #!/usr/bin/env node
 
 const { spawnSync } = require('node:child_process');
+const fs = require('node:fs');
 const path = require('node:path');
 
 function run(command, args, cwd) {
@@ -13,9 +14,16 @@ function run(command, args, cwd) {
   return result.status ?? 1;
 }
 
-function resolveBin(repoRoot, name) {
-  const ext = process.platform === 'win32' ? '.cmd' : '';
-  return path.join(repoRoot, 'node_modules', '.bin', `${name}${ext}`);
+function resolveEslintJs(repoRoot) {
+  return path.join(repoRoot, 'node_modules', 'eslint', 'bin', 'eslint.js');
+}
+
+function assertBinExists(binPath, name) {
+  if (fs.existsSync(binPath)) return;
+  console.error(`[lint-staged] Missing ${name} binary at: ${binPath}`);
+  console.error('[lint-staged] Install repo dev dependencies, then retry:');
+  console.error('  npm install');
+  process.exit(1);
 }
 
 function partitionFiles(files) {
@@ -49,25 +57,26 @@ function main() {
   if (files.length === 0) process.exit(0);
 
   const repoRoot = path.resolve(__dirname, '..');
-  const eslintBin = resolveBin(repoRoot, 'eslint');
+  const eslintJs = resolveEslintJs(repoRoot);
+  assertBinExists(eslintJs, 'eslint');
+  const nodeBin = process.execPath;
 
   const { root, manager, driver } = partitionFiles(files);
 
   if (root.length > 0) {
-    const status = run(eslintBin, ['--fix', ...root], repoRoot);
+    const status = run(nodeBin, [eslintJs, '--fix', ...root], repoRoot);
     if (status !== 0) process.exit(status);
   }
 
   if (manager.length > 0) {
-    const status = run(eslintBin, ['--fix', ...manager], path.join(repoRoot, 'apps', 'manager'));
+    const status = run(nodeBin, [eslintJs, '--fix', ...manager], path.join(repoRoot, 'apps', 'manager'));
     if (status !== 0) process.exit(status);
   }
 
   if (driver.length > 0) {
-    const status = run(eslintBin, ['--fix', ...driver], path.join(repoRoot, 'apps', 'driver'));
+    const status = run(nodeBin, [eslintJs, '--fix', ...driver], path.join(repoRoot, 'apps', 'driver'));
     if (status !== 0) process.exit(status);
   }
 }
 
 main();
-

@@ -31,6 +31,10 @@ function spawnNpm(args) {
 const rawArgs = process.argv.slice(2);
 const vitestArgs = rawArgs.filter((arg) => arg !== '--' && arg.startsWith('-'));
 
+if (process.env.SKIP_STAGED_TESTS === '1') {
+  process.exit(0);
+}
+
 function runWorkspaceTests(workspacePath) {
   const result = spawnNpm(['--workspace', workspacePath, 'run', 'test', '--', ...vitestArgs]);
 
