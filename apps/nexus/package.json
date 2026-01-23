@@ -27,6 +27,7 @@
   },
   "dependencies": {
     "@clerk/clerk-expo": "^2.19.17",
+    "@firebase/ai": "^2.7.0",
     "@react-native-async-storage/async-storage": "2.1.0",
     "@react-navigation/native": "^7.1.27",
     "@react-navigation/native-stack": "^7.9.1",
@@ -38,6 +39,7 @@
     "expo-network": "~8.0.8",
     "expo-sharing": "~13.0.1",
     "expo-status-bar": "~3.0.9",
+    "firebase": "^12.8.0",
     "lucide-react-native": "^0.562.0",
     "nativewind": "^4.2.1",
     "react": "19.2.3",

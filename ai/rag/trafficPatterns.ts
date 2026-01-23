@@ -85,6 +85,58 @@ export const TrafficQuerySchema = z.object({
 export type TrafficQueryZod = z.infer<typeof TrafficQuerySchema>;
 
 /**
+ * Gets traffic patterns based on query criteria
+ * Used by AI flows for route optimization and dispatch decisions
+ *
+ * @param query - Traffic query parameters
+ * @returns Traffic patterns matching the query
+ */
+export async function getTrafficPatterns(query?: {
+  location?: string;
+  timeOfDay?: string;
+  season?: string;
+  category?: string;
+}): Promise<{
+  congestionLevel: 'low' | 'moderate' | 'high';
+  area: string;
+  recommendations: string[];
+}> {
+  // Filter knowledge based on query
+  let filteredDocs = METRO_MANILA_TRAFFIC_KNOWLEDGE;
+
+  if (query?.location) {
+    filteredDocs = filteredDocs.filter(doc =>
+      doc.metadata.locations.some(loc =>
+        loc.toLowerCase().includes(query.location!.toLowerCase())
+      )
+    );
+  }
+
+  if (query?.category) {
+    filteredDocs = filteredDocs.filter(doc => doc.category === query.category);
+  }
+
+  // Determine congestion level based on filtered results
+  const hasHighPriority = filteredDocs.some(doc => doc.metadata.priority === 'high');
+  const congestionLevel: 'low' | 'moderate' | 'high' = hasHighPriority ? 'high' :
+    filteredDocs.length > 0 ? 'moderate' : 'low';
+
+  // Extract recommendations from filtered docs
+  const recommendations = filteredDocs.flatMap(doc => {
+    const recMatch = doc.content.match(/RECOMMENDATIONS:([\s\S]*?)(?=\n\n|\n`|$)/);
+    return recMatch
+      ? recMatch[1].trim().split('\n').map(r => r.replace(/^- /, '').trim())
+      : [];
+  }).slice(0, 5); // Limit to top 5 recommendations
+
+  return {
+    congestionLevel,
+    area: query?.location || 'Metro Manila',
+    recommendations,
+  };
+}
+
+/**
  * Formats traffic knowledge for AI prompt injection
  *
  * @param documents - Traffic knowledge documents

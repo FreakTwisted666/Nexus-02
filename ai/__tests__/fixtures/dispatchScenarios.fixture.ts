@@ -10,7 +10,7 @@
  * @module ai/__tests__/fixtures/dispatchScenarios
  */
 
-import type { Id } from '../../convex/_generated/dataModel';
+import type { Id } from '../../../convex/_generated/dataModel';
 
 /**
  * Helper to create time windows for scenarios

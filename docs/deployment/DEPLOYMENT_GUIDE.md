@@ -1,6 +1,6 @@
 # NEXUS Deployment Guide
 
-**Last Updated**: 2026-01-17
+**Last Updated**: 2026-01-21
 **Status**: Production Ready ✅
 
 ---
@@ -27,12 +27,8 @@
 cd ai
 cp .env.example .env
 
-# Manager App
-cd ../apps/manager
-cp .env.example .env
-
-# Driver App
-cd ../driver
+# NEXUS App (Single app for all users)
+cd ../apps/nexus
 cp .env.example .env
 ```
 
@@ -60,7 +56,7 @@ ENABLE_FRAUD_DETECTION=true
 ENABLE_GENKIT_TRACING=true
 ```
 
-**`apps/manager/.env`:**
+**`apps/nexus/.env`:**
 ```bash
 # Convex
 CONVEX_DEPLOYMENT_URL=https://nexus-fleet.convex.cloud
@@ -76,23 +72,8 @@ OPENROUTE_API_KEY=5b3ce3597851110001cf6248xxxxx
 
 # Genkit
 GENKIT_DEV_PORT=4000
-```
 
-**`apps/driver/.env`:**
-```bash
-# Convex
-CONVEX_DEPLOYMENT_URL=https://nexus-fleet.convex.cloud
-CONVEX_DEPLOYMENT_NAME=prod:nexus-fleet
-
-# Clerk
-CLERK_PUBLISHABLE_KEY=pk_test_xxxxxxxxxxxxx
-CLERK_ISSUER_URL=https://clerk.nexus.com
-
-# Maps
-MAPBOX_PUBLIC_TOKEN=your_mapbox_token_here
-OPENROUTE_API_KEY=5b3ce3597851110001cf6248xxxxx
-
-# GPS Configuration
+# GPS Configuration (for driver role)
 GPS_UPDATE_INTERVAL_MS=10000
 GPS_DISTANCE_FILTER_METERS=5
 GPS_IDLE_THRESHOLD_MS=300000
@@ -163,12 +144,12 @@ npm run genkit:dev
 
 ---
 
-## Step 5: Deploy Mobile Apps
+## Step 5: Deploy Mobile App
 
-### Manager App
+**NEXUS is now a single mobile application** with role-based UI. The same app serves both managers and drivers, displaying different screens based on the user's role in the Convex `users` table.
 
 ```bash
-cd apps/manager
+cd apps/nexus
 
 # Install dependencies
 npm install
@@ -176,22 +157,7 @@ npm install
 # Run development server
 npm start
 
-# Or build for production
-eas build --platform all --profile production
-```
-
-### Driver App
-
-```bash
-cd apps/driver
-
-# Install dependencies
-npm install
-
-# Run development server
-npm start
-
-# Or build for production
+# Or build for production (single app for all users)
 eas build --platform all --profile production
 ```
 
@@ -248,38 +214,38 @@ cat firebase-service-account.json | base64 -w 0
 }
 ```
 
-### 3. Update Keys in Mobile Apps
+### 3. Update Keys in Mobile App
 
 Copy keys from Clerk Dashboard to:
-- `apps/manager/.env`
-- `apps/driver/.env`
+- `apps/nexus/.env`
 
 ---
 
 ## Step 8: Test Core Workflows
 
-### Test 1: Manager App Flow
+### Test 1: Manager/Admin Flow
 
 ```bash
-# Start Manager App
-cd apps/manager && npm start
+# Start NEXUS App
+cd apps/nexus && npm start
 
-# Test Checklist:
-□ Login with Clerk
+# Test Checklist (admin/manager role):
+□ Login with Clerk (user role: admin or manager)
 □ View Dashboard KPIs
 □ View Live Map (add mock drivers)
 □ Test AI Command Center
 □ Review Settings screen
+□ Manage Shipments
 ```
 
-### Test 2: Driver App Flow
+### Test 2: Driver Flow
 
 ```bash
-# Start Driver App
-cd apps/driver && npm start
+# Start NEXUS App (same app)
+cd apps/nexus && npm start
 
-# Test Checklist:
-□ Login with Clerk
+# Test Checklist (driver role):
+□ Login with Clerk (user role: driver)
 □ Start Route (navigation)
 □ Test GPS tracking
 □ Capture POD (photo + signature)
@@ -314,17 +280,17 @@ cd apps/driver && npm start
 npx convex deploy --prod
 ```
 
-### Build Mobile Apps for Production
+### Build Mobile App for Production
+
+**Note:** NEXUS is now a single mobile application. One build serves both managers and drivers via role-based UI.
 
 ```bash
-# Manager App
-cd apps/manager
-eas build --platform ios --profile production
-eas build --platform android --profile production
+cd apps/nexus
 
-# Driver App
-cd apps/driver
+# Build for iOS
 eas build --platform ios --profile production
+
+# Build for Android
 eas build --platform android --profile production
 ```
 
@@ -449,8 +415,9 @@ eas build --platform android --profile production --previous-build
 - `ORCHESTRATION_COMPLETE.md` - Full implementation overview
 - `CLAUDE.md` - Project architecture
 - `convex/SPEC.md` - Backend specification
-- `apps/manager/SPEC.md` - Manager app spec
-- `apps/driver/SPEC.md` - Driver app spec
+- `apps/nexus/` - Unified mobile app (single app, role-based UI)
+- `apps/manager/` - Legacy directory (retained for reference)
+- `apps/driver/` - Legacy directory (retained for reference)
 
 ### External Resources
 - [Convex Docs](https://docs.convex.dev)
@@ -461,5 +428,5 @@ eas build --platform android --profile production --previous-build
 ---
 
 **Deployment Status**: ✅ Ready
-**Last Updated**: 2026-01-17
-**Version**: 1.0.0
+**Last Updated**: 2026-01-21
+**Version**: 2.0.0 (Single App Architecture)

@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""PostToolUse hook - Orchestrates TypeScript type checking, ESLint, and duplicate code detection.
+"""PostToolUse hook - Orchestrates TypeScript type checking, ESLint, NEXUS validation, and duplicate code detection.
 
 This hook runs after tool execution and:
 1. Runs ts-checker.py for TypeScript file edits
 2. Runs eslint-checker.py for JS/TS file edits
-3. Runs dedupe-checker.py for new file writes
-4. Aggregates results and returns combined response
+3. Runs nexus-validator.py for NEXUS Fleet Management standards
+4. Runs dedupe-checker.py for new file writes
+5. Aggregates results and returns combined response
 """
 
 import json
@@ -236,6 +237,12 @@ def main():
         eslint_checker = hooks_dir / 'eslint-checker.py'
         eslint_result = run_sub_hook('eslint-checker', eslint_checker, data)
         hook_results['eslint-checker'] = eslint_result
+
+    # Run nexus-validator for NEXUS Fleet Management standards (all TS/JS files)
+    if file_path and file_path.endswith(('.ts', '.tsx', '.js', '.jsx')) and tool_name in ('Write', 'Edit'):
+        nexus_validator = hooks_dir / 'nexus-validator.py'
+        nexus_result = run_sub_hook('nexus-validator', nexus_validator, data)
+        hook_results['nexus-validator'] = nexus_result
 
     # Run dedupe-checker for new file writes (but skip in .claude/test directory)
     if (file_path and file_path.endswith(('.ts', '.tsx', '.js', '.jsx')) and

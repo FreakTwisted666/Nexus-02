@@ -36,7 +36,7 @@ Detailed profiles of the three AI coding agents used in the NEXUS project, docum
 | **Component Refactoring** | Split `ShipmentCard.tsx` into smaller components | Can see all usages across the codebase and maintain consistency |
 | **UI Bug Fixes** | Fix layout issues in `PODCaptureScreen` | Can visualize the component tree and identify styling conflicts |
 | **Design System Work** | Update color palette across all screens | Can process all files and ensure consistent application |
-| **Cross-Module Features** | Add notification system across Manager and Driver apps | Can understand both apps simultaneously |
+| **Cross-Module Features** | Add notification system across NEXUS app (shared components) | Can understand entire app structure simultaneously |
 
 ### Weaknesses & Anti-Patterns
 
@@ -276,8 +276,9 @@ mcp_codex_codex(prompt: "...", sandbox: "workspace-write")
 
 | Component | Primary Agent | Rationale |
 |-----------|---------------|-----------|
-| **apps/manager/** | Gemini CLI | UI-heavy, needs visual verification |
-| **apps/driver/** | Gemini CLI | UI-heavy, needs visual verification |
+| **apps/nexus/** | Gemini CLI | Single app with role-based UI, needs visual verification |
+| **apps/manager/** | Gemini CLI | Legacy reference (retained) |
+| **apps/driver/** | Gemini CLI | Legacy reference (retained) |
 | **convex/** | Claude Code | Backend logic, no UI |
 | **ai/** | Claude Code | AI flows, no UI |
 | **.github/workflows/** | Codex | CI/CD requires strict workflows |

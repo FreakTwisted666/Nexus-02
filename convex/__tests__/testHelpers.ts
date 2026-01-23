@@ -13,36 +13,62 @@ import { vi } from 'vitest';
 
 import type { Doc, Id } from '../_generated/dataModel';
 
-// ===== MOCK CONVEX CONTEXT =====
+// Type for Vitest mock function with generic support for runQuery/runMutation
+type MockFunction = (...args: unknown[]) => unknown;
+type GenericMockFunction = <T>(name: string, args: Record<string, unknown>) => Promise<T>;
 
 /**
  * Mock query/mutation context for testing Convex functions
  * Provides spy functions for runQuery, runMutation, and auth
+ *
+ * Generic methods preserve return types when called with type parameter:
+ * - runQuery<T>(query, args) -> Promise<T>
+ * - runMutation<T>(mutation, args) -> Promise<T>
+ * - db.get<T>(id) -> Promise<null | T>
  */
 export interface MockConvexContext {
-  runQuery: ReturnType<typeof vi.fn>;
-  runMutation: ReturnType<typeof vi.fn>;
+  runQuery: <T>(name: string, args: Record<string, unknown>) => Promise<T>;
+  runMutation: <T>(name: string, args: Record<string, unknown>) => Promise<T>;
   auth: {
-    getUserIdentity: ReturnType<typeof vi.fn>;
-    getToken: ReturnType<typeof vi.fn>;
+    getUserIdentity: () => Promise<null | {
+      subject: string;
+      tokenIdentifier?: string;
+      name?: string;
+      email?: string;
+    }>;
+    getToken?: () => Promise<string | null>;
   };
   db: {
-    get: ReturnType<typeof vi.fn>;
-    query: ReturnType<typeof vi.fn>;
-    insert: ReturnType<typeof vi.fn>;
-    patch: ReturnType<typeof vi.fn>;
-    replace: ReturnType<typeof vi.fn>;
-    delete: ReturnType<typeof vi.fn>;
+    get: <T>(id: string) => Promise<null | T>;
+    query: (table: string) => {
+      withIndex: (
+        indexName: string,
+        callback: (queryBuilder: unknown) => unknown
+      ) => {
+        collect: <T>() => Promise<T[]>;
+        first: <T>() => Promise<null | T>;
+        unique: <T>() => Promise<null | T>;
+        take: (n: number) => { collect: <T>() => Promise<T[]> };
+      };
+    };
+    insert: <T>(table: string, data: T) => Promise<string>;
+    patch: (id: string, patches: Record<string, unknown>) => Promise<void>;
+    replace: (id: string, doc: Record<string, unknown>) => Promise<void>;
+    delete: (id: string) => Promise<void>;
   };
   scheduler?: {
-    runAfter: ReturnType<typeof vi.fn>;
-    cancel: ReturnType<typeof vi.fn>;
+    runAfter: (delayMs: number, mutation: string, args: Record<string, unknown>) => Promise<void>;
+    cancel: (id: string) => Promise<void>;
   };
   storage?: {
-    getUrl: ReturnType<typeof vi.fn>;
-    store: ReturnType<typeof vi.fn>;
-    delete: ReturnType<typeof vi.fn>;
-    getMetadata: ReturnType<typeof vi.fn>;
+    getUrl: (storageId: string) => Promise<string | null>;
+    store: (blob: Blob, name: string) => Promise<string>;
+    delete: (storageId: string) => Promise<void>;
+    getMetadata: (storageId: string) => Promise<null | {
+      size: number;
+      uploaded: number;
+      contentType?: string;
+    }>;
   };
 }
 
@@ -52,8 +78,8 @@ export interface MockConvexContext {
  */
 export function mockConvexContext(overrides: Partial<MockConvexContext> = {}): MockConvexContext {
   const defaultContext: MockConvexContext = {
-    runQuery: vi.fn(),
-    runMutation: vi.fn(),
+    runQuery: vi.fn() as <T>(name: string, args: Record<string, unknown>) => Promise<T>,
+    runMutation: vi.fn() as <T>(name: string, args: Record<string, unknown>) => Promise<T>,
     auth: {
       getUserIdentity: vi.fn().mockResolvedValue({
         subject: 'test_user_id',
@@ -64,22 +90,22 @@ export function mockConvexContext(overrides: Partial<MockConvexContext> = {}): M
       getToken: vi.fn().mockResolvedValue('mock_jwt_token'),
     },
     db: {
-      get: vi.fn(),
-      query: vi.fn(),
-      insert: vi.fn(),
-      patch: vi.fn(),
-      replace: vi.fn(),
-      delete: vi.fn(),
+      get: vi.fn() as <T>(id: string) => Promise<null | T>,
+      query: vi.fn() as (table: string) => unknown,
+      insert: vi.fn() as <T>(table: string, data: T) => Promise<string>,
+      patch: vi.fn() as (id: string, patches: Record<string, unknown>) => Promise<void>,
+      replace: vi.fn() as (id: string, doc: Record<string, unknown>) => Promise<void>,
+      delete: vi.fn() as (id: string) => Promise<void>,
     },
     scheduler: {
-      runAfter: vi.fn(),
-      cancel: vi.fn(),
+      runAfter: vi.fn() as (delayMs: number, mutation: string, args: Record<string, unknown>) => Promise<void>,
+      cancel: vi.fn() as (id: string) => Promise<void>,
     },
     storage: {
-      getUrl: vi.fn().mockResolvedValue(new URL('https://example.com/file.pdf')),
-      store: vi.fn(),
-      delete: vi.fn(),
-      getMetadata: vi.fn(),
+      getUrl: vi.fn().mockResolvedValue(new URL('https://example.com/file.pdf')) as unknown as (storageId: string) => Promise<string | null>,
+      store: vi.fn() as (blob: Blob, name: string) => Promise<string>,
+      delete: vi.fn() as (storageId: string) => Promise<void>,
+      getMetadata: vi.fn() as (storageId: string) => Promise<null | { size: number; uploaded: number; contentType?: string }>,
     },
   };
 
@@ -97,14 +123,16 @@ export const DEFAULT_COORDINATES = {
 } as const;
 
 /**
- * Default time window (today, 9 AM - 5 PM)
+ * Default time window (tomorrow, 9 AM - 5 PM)
+ * Uses tomorrow to ensure time windows are always in the future for tests
  */
 export function getDefaultTimeWindow(): { start: number; end: number } {
   const now = Date.now();
-  const today = new Date(now);
-  today.setHours(9, 0, 0, 0); // 9 AM
+  const tomorrow = new Date(now);
+  tomorrow.setDate(tomorrow.getDate() + 1); // Add 1 day
+  tomorrow.setHours(9, 0, 0, 0); // 9 AM
 
-  const start = today.getTime();
+  const start = tomorrow.getTime();
   const end = start + 8 * 60 * 60 * 1000; // +8 hours = 5 PM
 
   return { start, end };
@@ -233,8 +261,8 @@ export function createTestShipment(overrides: Partial<Doc<'shipments'>> = {}): D
       address: '789 Commerce St, Ortigas Center, Pasig',
       coordinates: { lat: 14.5853, lng: 121.0574 },
       timeWindow: {
-        start: defaultTimeWindow.start + 2 * 60 * 60 * 1000, // +2 hours
-        end: defaultTimeWindow.end + 2 * 60 * 60 * 1000,
+        start: defaultTimeWindow.end + 30 * 60 * 1000, // 30 min after pickup ends
+        end: defaultTimeWindow.end + 4 * 60 * 60 * 1000, // +4 hours from pickup end
       },
       instructions: 'Leave with guard if recipient not available',
     },
@@ -560,7 +588,7 @@ export function setupMockQueryReturns(
   mockData: Record<string, unknown>
 ): void {
   Object.entries(mockData).forEach(([queryName, returnValue]) => {
-    context.runQuery.mockImplementation((name: string) => {
+    (context.runQuery as any).mockImplementation((name: string, args: Record<string, unknown>) => {
       if (name === queryName) {
         return Promise.resolve(returnValue);
       }
@@ -581,7 +609,7 @@ export function setupMockMutationReturns(
   mockData: Record<string, unknown>
 ): void {
   Object.entries(mockData).forEach(([mutationName, returnValue]) => {
-    context.runMutation.mockImplementation((name: string) => {
+    (context.runMutation as any).mockImplementation((name: string, args: Record<string, unknown>) => {
       if (name === mutationName) {
         return Promise.resolve(returnValue);
       }
@@ -663,7 +691,7 @@ export const MANILA_LOCATIONS = {
  * Gets coordinates for a named Manila location
  * @param locationName - Name of the location
  */
-export function getManilaLocation(locationName: keyof typeof MANILA_LOCATIONS): { lat: number; lng: number } {
+export function getManilaLocation(locationName: 'makati' | 'ortigas' | 'bonifacio' | 'quezon_city' | 'manila' | 'pasay' | 'taguig' | 'paranaque' | 'caloocan' | 'malabon' | 'navotas' | 'san_juan' | 'mandaluyong' | 'pasig' | 'marikina' | 'las_pinas' | 'muntinlupa'): { lat: number; lng: number } {
   return MANILA_LOCATIONS[locationName];
 }
 

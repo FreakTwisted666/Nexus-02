@@ -1,0 +1,39 @@
+{
+  "version": "1.0.0",
+  "steps": [
+    "Confirm AgentOS status and list pending tasks; open `.agentos/plans/execplan-pending-11-tasks-2026-01-19.md` as source of truth.",
+    "Run baseline validation: `npm test` (record failures under Surprises & Discoveries).",
+    "Delegate UI + UI-coupled Convex changes to Gemini CLI (Gemini may use Convex MCP for minimal `convex/*` changes required by UI).",
+    "Delegate backend/AI tasks to Claude Code (prefer `ai/*` + `convex/*`), focusing on ORS tool, RAG seeding, BYOK, and rate limiting/budgets.",
+    "Implement/verify CI/CD deployment workflow in `.github/workflows/deploy.yml` (Convex + Firebase + EAS; staging + prod; use GitHub Environments/Secrets).",
+    "Integrate outputs: resolve conflicts; enforce clear ownership if both agents touched `convex/*` (auth vs shipments/gps vs ai).",
+    "Run tiered validation: Tier 1 `npm test`; Tier 2 manual smoke (auth, live map, geofence, DnD assignment, notifications); Tier 3 best-effort `npm run lint` + `npm run typecheck` (stop/continue rule per ExecPlan).",
+    "Mark the 11 AgentOS tasks complete; update ExecPlan Progress/Decision Log/Artifacts with evidence and timestamps."
+  ],
+  "continueOnError": false,
+  "id": "custom-0869ed3c",
+  "name": "pending-11-delegated-execplan",
+  "description": "Runbook for completing the 11 currently pending AgentOS tasks via delegated agents (Gemini CLI + Convex MCP, Claude Code, Codex) with integration + tiered validation.",
+  "category": "custom",
+  "requiredTools": [],
+  "globalParameters": {
+    "directory": "",
+    "featureName": "",
+    "featureDescription": "",
+    "priority": "normal",
+    "execplan": "",
+    "pendingTasksCount": 0
+  },
+  "tags": [
+    "development",
+    "feature",
+    "full-stack",
+    "agentos",
+    "execplan",
+    "delegation",
+    "pending-tasks",
+    "nexus"
+  ],
+  "createdAt": "2026-01-19T20:10:42.229Z",
+  "updatedAt": "2026-01-19T20:10:42.234Z"
+}

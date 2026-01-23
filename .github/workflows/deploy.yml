@@ -1,0 +1,170 @@
+name: Deploy (Staging/Production)
+
+on:
+  push:
+    branches: [main, develop]
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: Deployment environment
+        required: true
+        type: choice
+        options: [staging, production]
+        default: staging
+      deploy_convex:
+        description: Deploy Convex backend
+        required: false
+        type: boolean
+        default: true
+      deploy_firebase:
+        description: Deploy Firebase resources (if configured)
+        required: false
+        type: boolean
+        default: true
+      build_mobile:
+        description: Build mobile apps via EAS
+        required: false
+        type: boolean
+        default: true
+
+concurrency:
+  group: deploy-${{ github.ref }}-${{ github.event.inputs.environment || 'auto' }}
+  cancel-in-progress: false
+
+env:
+  NODE_VERSION: "20"
+
+jobs:
+  deploy-staging:
+    name: Deploy (staging)
+    if: >
+      (github.event_name == 'workflow_dispatch' && github.event.inputs.environment == 'staging') ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/develop')
+    runs-on: ubuntu-latest
+    environment: staging
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Deploy Convex (staging)
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.deploy_convex != 'false'
+        env:
+          CONVEX_DEPLOYMENT: ${{ secrets.CONVEX_DEPLOYMENT }}
+        run: |
+          if [ -n "${CONVEX_DEPLOYMENT}" ]; then
+            npx convex deploy
+          else
+            echo "CONVEX_DEPLOYMENT not set for staging; skipping Convex deploy"
+          fi
+
+      - name: Deploy Firebase (staging)
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.deploy_firebase != 'false'
+        env:
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -f "firebase.json" ] && [ -n "${FIREBASE_PROJECT_ID}" ] && [ -n "${FIREBASE_SERVICE_ACCOUNT}" ]; then
+            echo "${FIREBASE_SERVICE_ACCOUNT}" > /tmp/firebase-sa.json
+            export GOOGLE_APPLICATION_CREDENTIALS=/tmp/firebase-sa.json
+            npx firebase-tools@latest deploy --project "${FIREBASE_PROJECT_ID}" --non-interactive
+            echo "Firebase deploy completed."
+          else
+            echo "Firebase not configured in repo (no firebase.json) or missing FIREBASE_PROJECT_ID/FIREBASE_SERVICE_ACCOUNT; skipping."
+          fi
+
+      - name: Build Manager app (EAS, staging)
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.build_mobile != 'false'
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -n "${EXPO_TOKEN}" ]; then
+            cd apps/manager
+            npx eas build --platform all --profile preview --non-interactive
+          else
+            echo "EXPO_TOKEN not set; skipping EAS build"
+          fi
+
+      - name: Build Driver app (EAS, staging)
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.build_mobile != 'false'
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -n "${EXPO_TOKEN}" ]; then
+            cd apps/driver
+            npx eas build --platform all --profile preview --non-interactive
+          else
+            echo "EXPO_TOKEN not set; skipping EAS build"
+          fi
+
+  deploy-production:
+    name: Deploy (production)
+    if: >
+      (github.event_name == 'workflow_dispatch' && github.event.inputs.environment == 'production') ||
+      (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
+
+      - name: Install root dependencies
+        run: npm ci
+
+      - name: Deploy Convex (production)
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.deploy_convex != 'false'
+        env:
+          CONVEX_DEPLOYMENT: ${{ secrets.CONVEX_DEPLOYMENT }}
+        run: |
+          if [ -n "${CONVEX_DEPLOYMENT}" ]; then
+            npx convex deploy --prod
+          else
+            echo "CONVEX_DEPLOYMENT not set for production; skipping Convex deploy"
+          fi
+
+      - name: Deploy Firebase (production)
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.deploy_firebase != 'false'
+        env:
+          FIREBASE_PROJECT_ID: ${{ secrets.FIREBASE_PROJECT_ID }}
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+        run: |
+          if [ -f "firebase.json" ] && [ -n "${FIREBASE_PROJECT_ID}" ] && [ -n "${FIREBASE_SERVICE_ACCOUNT}" ]; then
+            echo "${FIREBASE_SERVICE_ACCOUNT}" > /tmp/firebase-sa.json
+            export GOOGLE_APPLICATION_CREDENTIALS=/tmp/firebase-sa.json
+            npx firebase-tools@latest deploy --project "${FIREBASE_PROJECT_ID}" --non-interactive
+            echo "Firebase deploy completed."
+          else
+            echo "Firebase not configured in repo (no firebase.json) or missing FIREBASE_PROJECT_ID/FIREBASE_SERVICE_ACCOUNT; skipping."
+          fi
+
+      - name: Build Manager app (EAS, production)
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.build_mobile != 'false'
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -n "${EXPO_TOKEN}" ]; then
+            cd apps/manager
+            npx eas build --platform all --profile production --non-interactive
+          else
+            echo "EXPO_TOKEN not set; skipping EAS build"
+          fi
+
+      - name: Build Driver app (EAS, production)
+        if: github.event_name != 'workflow_dispatch' || github.event.inputs.build_mobile != 'false'
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+        run: |
+          if [ -n "${EXPO_TOKEN}" ]; then
+            cd apps/driver
+            npx eas build --platform all --profile production --non-interactive
+          else
+            echo "EXPO_TOKEN not set; skipping EAS build"
+          fi

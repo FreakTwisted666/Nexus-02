@@ -1,12 +1,14 @@
 # NEXUS Fleet Management Platform
-## Complete Technical Specification v2.0
+## Complete Technical Specification v2.1
+
+> **Architecture Update (2026-01-21):** NEXUS is now a **single mobile application** (`apps/nexus/`) with role-based UI. Users see different screens based on their role in the Convex `users` table (admin/manager → ManagerStack, driver → DriverStack). The legacy `apps/manager` and `apps/driver` directories are retained for reference only.
 
 ---
 
 ## 1. Executive Overview
 
 ### 1.1 Product Vision
-NEXUS is an **AI-native, mobile-first fleet management platform** engineered for last-mile logistics operations in the Philippines. By combining real-time reactive data streams (Convex), production-grade AI orchestration (Google Genkit), and dual native mobile applications, NEXUS delivers sub-second operational intelligence to managers and drivers in the field.
+NEXUS is an **AI-native, mobile-first fleet management platform** engineered for last-mile logistics operations in the Philippines. By combining real-time reactive data streams (Convex), production-grade AI orchestration (Google Genkit), and a **unified native mobile application with role-based UI**, NEXUS delivers sub-second operational intelligence to managers and drivers in the field.
 
 Unlike traditional fleet systems that bolt AI onto legacy architectures, NEXUS is **designed from the ground up** with AI as a core infrastructure layer—enabling autonomous decision-making, intelligent fraud detection, and conversational operational control.
 
@@ -110,13 +112,18 @@ Unlike traditional fleet systems that bolt AI onto legacy architectures, NEXUS i
 
 ```
 ┌─────────────────────────────────────────────────────────────────────┐
-│                        MOBILE CLIENTS                                │
-│  ┌──────────────────────────┐    ┌──────────────────────────┐      │
-│  │   Manager App (Expo)     │    │   Driver App (Expo)      │      │
-│  │  • AI Command Center     │    │  • Route Navigation      │      │
-│  │  • Live Fleet Map        │    │  • POD Capture           │      │
-│  │  • Exception Inbox       │    │  • Offline Queue         │      │
-│  └────────┬─────────────────┘    └────────┬─────────────────┘      │
+│                        MOBILE CLIENT                                 │
+│  ┌──────────────────────────────────────────────────────────┐      │
+│  │     NEXUS App (Expo) - Single App, Role-Based UI         │      │
+│  │  ┌─────────────────────┐    ┌─────────────────────┐     │      │
+│  │  │   Manager Role      │    │    Driver Role       │     │      │
+│  │  │  • AI Command Center│    │  • Route Navigation  │     │      │
+│  │  │  • Live Fleet Map   │    │  • POD Capture       │     │      │
+│  │  │  • Exception Inbox  │    │  • Offline Queue     │     │      │
+│  │  └─────────────────────┘    └─────────────────────┘     │      │
+│  │                                                            │      │
+│  │  Role determined via users table after Clerk auth          │      │
+│  └───────────────────────────────────────────────────────────┘      │
 │           │                               │                         │
 │           │         WebSocket (Convex Sync)                         │
 │           │                               │                         │
@@ -1216,43 +1223,104 @@ export const checkGeofenceViolation = ai.defineTool(
 
 ## 6. Mobile Applications
 
-> **Detailed Implementation Guides:**
-> *   [Manager App Specification](./apps/manager/SPEC.md)
-> *   [Driver App Specification](./apps/driver/SPEC.md)
+> **Note:** NEXUS is now a **single mobile application** (`apps/nexus/`) with role-based UI. The same app serves both managers and drivers, displaying different screens based on the user's role in the Convex `users` table.
 
-### 6.1 Manager App Architecture
+### 6.1 Unified NEXUS App Architecture
 
 ```
-Manager App (React Native + Expo)
+apps/nexus/ (React Native + Expo)
 │
-├── Screens/
-│   ├── DashboardScreen.tsx          // KPI overview, active routes
-│   ├── LiveMapScreen.tsx            // Real-time driver tracking
-│   ├── ExceptionCenterScreen.tsx    // Fraud alerts, failed deliveries
-│   ├── AICommandScreen.tsx          // Conversational assistant
-│   ├── ShipmentListScreen.tsx       // Create, assign, track shipments
-│   └── SettingsScreen.tsx           // Admin: AI Config, API Keys, Cost Monitoring
-│
-├── Components/
-│   ├── DriverPin.tsx                // Animated map marker with status
-│   ├── AIRecommendationCard.tsx     // Dispatch suggestion UI
-│   ├── ExceptionCard.tsx            // Alert with severity badge
-│   ├── ChatMessage.tsx              // Assistant conversation bubble
-│   └── ShipmentCard.tsx             // Swipeable shipment list item
-│
-├── Hooks/
-│   ├── useConvexQuery.ts            // Reactive data subscriptions
-│   ├── useAIWorkflow.ts             // Trigger Genkit flows
-│   ├── useNotifications.ts          // Push notification handler
-│   └── useOfflineQueue.ts           // Sync when connection restored
-│
-└── Services/
-    ├── convexClient.ts              // Convex initialization
-    ├── authService.ts               // Clerk integration
-    └── mapService.ts                // Mapbox/Google Maps wrapper
+├── src/
+│   ├── navigation/
+│   │   ├── AppNavigator.tsx          // Role-based router (KEY FILE)
+│   │   ├── ManagerStack.tsx          // Admin/Manager navigation
+│   │   ├── DriverStack.tsx           // Driver navigation
+│   │   └── AuthStack.tsx             // Shared auth (SignIn, SignUp)
+│   │
+│   ├── screens/
+│   │   ├── auth/                    // Shared authentication
+│   │   │   ├── SignInScreen.tsx
+│   │   │   └── SignUpScreen.tsx
+│   │   │
+│   │   ├── manager/                 // 8 admin/manager-only screens
+│   │   │   ├── DashboardScreen.tsx       // KPI overview, active routes
+│   │   │   ├── LiveMapScreen.tsx         // Real-time driver tracking
+│   │   │   ├── ExceptionCenterScreen.tsx // Fraud alerts, failed deliveries
+│   │   │   ├── AICommandScreen.tsx       // Conversational assistant
+│   │   │   ├── ShipmentListScreen.tsx    // Create, assign, track shipments
+│   │   │   ├── ShipmentNewScreen.tsx     // Create new shipments
+│   │   │   ├── SettingsScreen.tsx        // Admin: AI Config, API Keys
+│   │   │   └── AuditLogViewerScreen.tsx   // Compliance audit trail
+│   │   │
+│   │   ├── driver/                  // 4 driver-only screens
+│   │   │   ├── RouteScreen.tsx           // Turn-by-turn navigation
+│   │   │   ├── ChecklistScreen.tsx       // Pre-route vehicle inspection
+│   │   │   ├── HistoryScreen.tsx         // Completed deliveries
+│   │   │   └── PODCaptureScreen.tsx      // Photo + signature capture
+│   │   │
+│   │   └── shared/                  // Shared across roles
+│   │
+│   ├── components/                  // Shared UI components
+│   │   ├── DriverPin.tsx                // Animated map marker
+│   │   ├── AIRecommendationCard.tsx     // Dispatch suggestion UI
+│   │   ├── ExceptionCard.tsx            // Alert with severity badge
+│   │   ├── ChatMessage.tsx              // Assistant conversation bubble
+│   │   ├── ShipmentCard.tsx             // Swipeable shipment list
+│   │   ├── DeliveryCard.tsx             // Next stop summary
+│   │   ├── PhotoCapture.tsx             // Camera interface
+│   │   └── SignaturePad.tsx             // Signature canvas
+│   │
+│   ├── hooks/                       // Role-specific and shared hooks
+│   │   ├── useUserRole.ts              // Fetch role from Convex
+│   │   ├── useConvexQuery.ts            // Reactive subscriptions
+│   │   ├── useAIWorkflow.ts             // Trigger Genkit flows
+│   │   ├── useNotifications.ts          // Push notifications
+│   │   ├── useGPSTracking.ts           // Background location (driver)
+│   │   ├── useFraudDetection.ts        // VPN/mock checks (driver)
+│   │   └── useOfflinePOD.ts             // Queue POD for sync
+│   │
+│   └── services/
+│       ├── convexClient.ts             // Convex initialization
+│       ├── authService.ts              // Clerk integration
+│       └── mapService.ts               // Mapbox/Google Maps wrapper
 ```
 
-**Key Features**
+### 6.2 Role-Based Navigation Flow
+
+```
+User signs in → Clerk authenticates → users.getProfile() → role lookup
+                                                              │
+                ┌─────────────────────────────────────────────┤
+                │                                             │
+                ▼                                             ▼
+        role ∈ {admin, manager}                      role = driver
+                │                                             │
+                ▼                                             ▼
+        ManagerStack (8 screens)                   DriverStack (4 screens)
+        - Dashboard                                  - Route
+        - Live Map                                   - Checklist
+        - Exception Center                           - History
+        - AI Assistant                               - POD Capture
+        - Shipments
+        - Settings
+        - Audit Logs
+```
+
+### 6.3 Features by Role
+
+| Feature | Manager/Admin | Driver |
+|---------|---------------|--------|
+| Dashboard | KPI overview, active routes | - |
+| Live Map | Real-time driver tracking | - |
+| Exception Center | Fraud alerts, resolution | View own exceptions |
+| AI Assistant | Chat interface, auto-dispatch | - |
+| Shipments | CRUD, assign to drivers | View assigned shipments |
+| Route Navigation | - | Turn-by-turn directions |
+| POD Capture | - | Photo + signature capture |
+| GPS Tracking | View all driver locations | Submit own location |
+| Settings | AI config, company settings | - |
+
+### 6.4 Manager Role Features
 
 **Live Operations Map**
 - Real-time driver pins updating via `useConvexQuery('drivers:listActive')`
@@ -1278,36 +1346,7 @@ Manager App (React Native + Expo)
 - Drag shipment onto driver card to manually assign
 - Tap "AI Suggest" button → 3 ranked driver recommendations appear
 
-### 6.2 Driver App Architecture
-
-```
-Driver App (React Native + Expo)
-│
-├── Screens/
-│   ├── RouteScreen.tsx              // Turn-by-turn navigation
-│   ├── PODCaptureScreen.tsx         // Photo + signature capture
-│   ├── ChecklistScreen.tsx          // Pre-route vehicle inspection
-│   └── HistoryScreen.tsx            // Completed deliveries
-│
-├── Components/
-│   ├── NavigationMap.tsx            // Offline-capable map
-│   ├── DeliveryCard.tsx             // Next stop summary
-│   ├── PhotoCapture.tsx             // Camera with geofence check
-│   └── SignaturePad.tsx             // Canvas for customer signature
-│
-├── Hooks/
-│   ├── useGPSTracking.ts            // Background location updates
-│   ├── useFraudDetection.ts         // VPN/mock location checks
-│   ├── useOfflinePOD.ts             // Queue POD for sync
-│   └── useRouteNavigation.ts        // Turn-by-turn directions
-│
-└── Services/
-    ├── gpsService.ts                // Foreground + background location
-    ├── vpnDetector.ts               // VPN/proxy detection
-    └── offlineStorage.ts            // AsyncStorage for POD queue
-```
-
-**Key Features**
+### 6.5 Driver Role Features
 
 **Route Navigation**
 - Turn-by-turn directions with offline map tiles
@@ -1414,31 +1453,39 @@ Driver App (React Native + Expo)
 
 ```bash
 # Project Structure
-nexus/
+nexus-02/
 ├── apps/
-│   ├── manager-app/          # Expo React Native
-│   └── driver-app/           # Expo React Native
+│   └── nexus/                  # Unified NEXUS App (Expo React Native)
+│       ├── src/
+│       │   ├── navigation/    # Role-based navigation
+│       │   ├── screens/       # Auth, Manager, Driver screens
+│       │   ├── components/    # Shared UI
+│       │   └── hooks/         # Shared hooks
 │
-├── ai/                       # Genkit AI Module
+├── ai/                         # Genkit AI Module
 │   ├── genkit.config.ts
 │   ├── flows/
 │   ├── tools/
 │   └── prompts/
 │
-├── convex/
+├── convex/                     # Backend
 │   ├── schema.ts
 │   ├── queries/
 │   ├── mutations/
 │   └── actions/
 │
 ├── firebase/
-│   ├── firestore.rules       # RAG document security
-│   └── storage.rules         # File upload rules
+│   ├── firestore.rules        # RAG document security
+│   └── storage.rules          # File upload rules
 │
 └── docs/
     ├── API.md
-    ├── DEPLOYMENT.md
+    ├── DEPLOYMENT_GUIDE.md
     └── GENKIT_GUIDE.md
+
+# Legacy (retained for reference)
+├── apps/manager/              # Legacy Manager app
+└── apps/driver/               # Legacy Driver app
 ```
 
 **Environment Variables**
@@ -1478,29 +1525,25 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v3
-      
+
       - name: Deploy Convex Functions
         run: |
           npx convex deploy --prod
-          
+
       - name: Run Genkit Tests
         run: |
           npm run test:genkit
-          
+
       - name: Deploy Firebase (RAG & Storage)
         run: |
           firebase deploy --only firestore,storage
-          
+
   deploy-mobile:
     runs-on: ubuntu-latest
     steps:
-      - name: Build Manager App (EAS)
+      - name: Build NEXUS App (EAS) - Single app for all users
         run: |
-          eas build --platform all --profile production
-          eas submit --platform all
-          
-      - name: Build Driver App (EAS)
-        run: |
+          cd apps/nexus
           eas build --platform all --profile production
           eas submit --platform all
 ```
@@ -1516,8 +1559,8 @@ npx convex dev
 # Terminal 2: Start Genkit Developer UI
 genkit start -- npx tsx ai/flows/autoDispatch.ts
 
-# Terminal 3: Run mobile app
-cd apps/manager-app && npx expo start
+# Terminal 3: Run mobile app (single app)
+cd apps/nexus && npx expo start
 ```
 
 **Genkit Developer UI Features**
@@ -1925,7 +1968,140 @@ describe('AI Auto-Dispatch', () => {
 
 ---
 
-## 13. Open Questions & Decisions
+## 13. Phase 2: Customer-Facing Features (Future)
+
+### 13.1 Overview
+
+Phase 2 extends NEXUS from an internal fleet management tool to a customer-facing platform, enabling B2B clients to provide shipment visibility to their end customers.
+
+### 13.2 Feature: Public Tracking API
+
+#### Use Cases
+- **End Customers**: Track package status via tracking number (e.g., `NXS-123456789`)
+- **B2B Clients**: Embed tracking widget in their own websites/apps
+- **E-commerce Integration**: Platform partners can query shipment status via API key
+
+#### API Design
+
+```typescript
+// Public endpoint (no authentication required)
+GET /api/v1/track/:trackingNumber
+
+// Response (limited, public-safe data)
+interface TrackingResponse {
+  trackingNumber: string;
+  status: 'pending' | 'assigned' | 'in_transit' | 'delivered' | 'failed' | 'cancelled';
+  statusDescription: string; // Human-readable, Tagalog + English
+  estimatedDelivery: string | null; // ISO timestamp
+  currentLocation: {
+    city: string;
+    province: string;
+    // Precise coordinates NOT exposed (privacy)
+  } | null;
+  timeline: Array<{
+    status: string;
+    timestamp: number;
+    description: string;
+  }>;
+  deliveredAt: number | null;
+  proofOfDelivery: {
+    photoUrl: string | null; // Signed URL, expires in 1 hour
+    signature: boolean; // true if captured
+  } | null;
+}
+```
+
+#### Security Considerations
+- **Rate Limiting**: 100 requests/minute per IP
+- **Data Scoping**: Only expose non-sensitive information
+- **No PII**: Customer names, phone numbers, exact addresses NOT returned
+- **Signed URLs**: POD photos expire after 1 hour
+- **CORS**: Restrict to known domains for embedding
+
+#### Alternative: API Key Authentication (B2B)
+
+```typescript
+// For e-commerce platforms (Shopify, Lazada integrations)
+GET /api/v1/shipments/:trackingNumber
+Headers: Authorization: Bearer <api_key>
+
+// Response includes additional fields:
+interface B2BTrackingResponse extends TrackingResponse {
+  customerName: string;
+  deliveryAddress: string;
+  customerPhone: string; // Last 4 digits only
+  items: Array<{
+    description: string;
+    weight: number;
+  }>;
+}
+```
+
+### 13.3 Feature: Customer Tracking Widget
+
+```html
+<!-- Embeddable widget for B2B clients -->
+<script src="https://track.nexusfleet.com/widget.js" data-tracking-number="NXS-123456789"></script>
+<div id="nexus-tracking-widget"></div>
+```
+
+**Widget Features:**
+- Real-time status updates (polls every 30 seconds)
+- Branded with company logo (configurable)
+- Tagalog + English language toggle
+- Mobile-responsive design
+- No authentication required for end customers
+
+### 13.4 Database Schema Changes
+
+```typescript
+// Add to convex/schema.ts
+
+tracking_tokens: defineTable({
+  shipmentId: v.id("shipments"),
+  token: v.string(), // UUID, public-facing tracking ID
+  expiresAt: v.number(), // Optional: for time-limited tracking
+  createdAt: v.number(),
+})
+  .index("by_token", ["token"])
+  .index("by_shipment", ["shipmentId"]),
+
+api_keys: defineTable({
+  companyId: v.id("companies"),
+  name: v.string(), // e.g., "Shopify Integration"
+  keyHash: v.string(), // SHA-256 hash of API key
+  scopes: v.array(v.string()), // ["read:tracking", "read:shipments"]
+  lastUsed: v.optional(v.number()),
+  expiresAt: v.optional(v.number()),
+  createdBy: v.string(),
+  createdAt: v.number(),
+  revokedAt: v.optional(v.number()),
+})
+  .index("by_company", ["companyId"])
+  .index("by_key_hash", ["keyHash"]),
+```
+
+### 13.5 Implementation Roadmap
+
+| Sprint | Tasks |
+|--------|-------|
+| **Sprint 1** | - Add `tracking_tokens` table<br>- Generate tracking tokens on shipment creation<br>- Create public `/api/v1/track/:token` endpoint |
+| **Sprint 2** | - Implement `api_keys` table<br>- Build API key management UI (Manager App)<br>- Add rate limiting middleware |
+| **Sprint 3** | - Create tracking widget JavaScript<br>- Build widget customization options<br>- Add CORS configuration |
+| **Sprint 4** | - Documentation for API consumers<br>- Partner integration guides<br>- Production deployment |
+
+### 13.6 Success Metrics
+
+| Metric | Target |
+|--------|--------|
+| API Response Time | <200ms (p95) |
+| Tracking Widget Load Time | <1 second |
+| API Uptime | 99.9% |
+| Daily Tracking Queries | 10,000+ (per 100 drivers) |
+
+---
+
+## 14. Open Questions & Decisions
 
 | Question | Options | Decision | Rationale |
 |----------|---------|----------|-----------|
@@ -1978,13 +2154,14 @@ describe('AI Auto-Dispatch', () => {
 2. Install Genkit: `npm install genkit @genkit-ai/google-genai @genkit-ai/firebase`
 3. Create Firebase project and enable APIs
 4. Set up Clerk authentication
-5. Initialize Expo projects for Manager and Driver apps
+5. Initialize Expo project for unified NEXUS app: `cd apps/nexus && npm install`
 
 **Week 1 Goals**
 - Deploy Convex schema to dev environment
 - Test Genkit Developer UI with sample flow
-- Build login screens for both apps
-- Implement basic GPS tracking in Driver app
+- Build shared authentication screens (SignIn, SignUp)
+- Implement AppNavigator with role-based routing
+- Implement basic GPS tracking for driver role
 
 **Resources**
 - [Convex Documentation](https://docs.convex.dev)
@@ -1994,7 +2171,7 @@ describe('AI Auto-Dispatch', () => {
 
 ---
 
-**Document Version:** 2.0  
-**Last Updated:** January 2025  
-**Authors:** NEXUS Engineering Team  
-**Status:** Ready for Implementation
+**Document Version:** 2.1
+**Last Updated:** January 21, 2026
+**Authors:** NEXUS Engineering Team
+**Status:** Production Ready (Single App Architecture)

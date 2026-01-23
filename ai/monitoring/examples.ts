@@ -313,7 +313,7 @@ export async function exampleCostAggregation(context: FlowContext, companyId: st
   console.log(`  Total Tokens: ${dailySummary.totalTokens.total}`);
 
   // Get cost by flow
-  dailySummary.costByFlow.forEach((flow: any) => {
+  dailySummary.costByFlow.forEach((flow: { flowName: string; cost: number; executions: number }) => {
     console.log(`  ${flow.flowName}: $${flow.cost.toFixed(4)} (${flow.executions} executions)`);
   });
 

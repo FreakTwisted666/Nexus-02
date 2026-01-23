@@ -1,0 +1,2 @@
+1. Run `npx expo start` in your React Native project directory.
+2. Press 'a' in the terminal to open your app in the running Android emulator.

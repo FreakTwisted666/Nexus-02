@@ -1,0 +1,31 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Open NEXUS in Firebase Studio</title>
+</head>
+<body>
+    <p>Redirecting to Firebase Studio...</p>
+    <form id="studio-form" method="POST" action="https://studio.firebase.google.com/run.api">
+        <input type="hidden" name="project[files][PRD.md]" value="" id="file-prd">
+        <input type="hidden" name="project[files][SPEC.md]" value="" id="file-spec">
+        <input type="hidden" name="project[files][package.json]" value="" id="file-package">
+        <input type="hidden" name="project[files][apps/nexus/src/services/ai.ts]" value="" id="file-ai">
+    </form>
+
+    <script>
+        // Content will be injected by the generator script
+        const prdContent = `CONTENTS_OF_PRD`;
+        const specContent = `CONTENTS_OF_SPEC`;
+        const packageContent = `CONTENTS_OF_PACKAGE`;
+        const aiContent = `CONTENTS_OF_AI`;
+
+        document.getElementById('file-prd').value = prdContent;
+        document.getElementById('file-spec').value = specContent;
+        document.getElementById('file-package').value = packageContent;
+        document.getElementById('file-ai').value = aiContent;
+
+        document.getElementById('studio-form').submit();
+    </script>
+</body>
+</html>

@@ -74,6 +74,7 @@ type ManagerStackParamList = {
   ShipmentNew: undefined;
   Settings: undefined;
   AuditLogViewer: undefined;
+  ApiKeyManagement: undefined;
 };
 
 interface AIConfig {
@@ -860,6 +861,24 @@ export default function SettingsScreen() {
                 <RotateCw size={18} color="#F59E0B" strokeWidth={2.5} />
                 <Text className="text-warning font-bold ml-2">Rotate API Key</Text>
               </TouchableOpacity>
+            </View>
+          )}
+
+          {/* Manage Partner API Keys */}
+          {isAdmin && (
+            <View className="p-4 border-t border-slate-100">
+              <TouchableOpacity
+                className="bg-primary/10 py-3 rounded-xl items-center flex-row justify-center border border-primary/20"
+                onPress={() => {
+                  navigation.navigate('ApiKeyManagement');
+                }}
+              >
+                <Key size={18} color="#0EA5E9" strokeWidth={2.5} />
+                <Text className="text-primary font-bold ml-2">Manage Partner API Keys</Text>
+              </TouchableOpacity>
+              <Text className="text-slate-400 text-xs mt-2 text-center">
+                Create and manage API keys for B2B partners
+              </Text>
             </View>
           )}
         </SettingsSection>

@@ -58,16 +58,18 @@ flowchart TD
 ### Question 2: Is it primarily visual/frontend?
 
 **Ask yourself:**
-- Is the majority of work in `apps/manager` or `apps/driver`?
+- Is the majority of work in `apps/nexus/` (single app, role-based UI)?
 - Is backend logic minimal or already implemented?
 - Do I need to see the UI to verify correctness?
 
-**If YES** → **Use Gemini CLI** ✅  
+**If YES** → **Use Gemini CLI** ✅
 **If NO** → Go to Question 4
 
 **Examples:**
 - ✅ YES: New screen creation, component refactoring, UI bug fixes
 - ❌ NO: Feature with significant backend logic, full-stack implementation
+
+> **Note:** NEXUS is now a single app (`apps/nexus/`) with role-based UI. The legacy `apps/manager` and `apps/driver` directories are retained for reference only.
 
 ---
 

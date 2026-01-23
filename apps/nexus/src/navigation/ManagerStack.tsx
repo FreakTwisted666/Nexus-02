@@ -17,6 +17,7 @@ import ShipmentListScreen from '../screens/manager/ShipmentListScreen';
 import ShipmentNewScreen from '../screens/manager/ShipmentNewScreen';
 import SettingsScreen from '../screens/manager/SettingsScreen';
 import AuditLogViewerScreen from '../screens/manager/AuditLogViewerScreen';
+import ApiKeyManagementScreen from '../screens/manager/ApiKeyManagementScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -102,6 +103,16 @@ export function ManagerStack() {
         options={{
           headerShown: true,
           title: 'Audit Logs',
+          headerStyle: { backgroundColor: '#0EA5E9' },
+          headerTintColor: '#fff',
+        }}
+      />
+      <Stack.Screen
+        name="ApiKeyManagement"
+        component={ApiKeyManagementScreen}
+        options={{
+          headerShown: true,
+          title: 'API Keys',
           headerStyle: { backgroundColor: '#0EA5E9' },
           headerTintColor: '#fff',
         }}

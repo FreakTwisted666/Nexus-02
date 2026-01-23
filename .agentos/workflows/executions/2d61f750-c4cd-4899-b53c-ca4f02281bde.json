@@ -1,0 +1,88 @@
+{
+  "executionId": "2d61f750-c4cd-4899-b53c-ca4f02281bde",
+  "workflowId": "custom-0cd93d13",
+  "workflowVersion": "1.0.0",
+  "directory": "C:\\Users\\Twisted\\Desktop\\Nexus-02",
+  "status": "failed",
+  "startedAt": "2026-01-20T00:15:35.983Z",
+  "steps": [
+    {
+      "status": "failed",
+      "attempts": 1,
+      "startedAt": "2026-01-20T00:15:35.990Z",
+      "completedAt": "2026-01-20T00:15:35.993Z",
+      "durationMs": 3,
+      "error": "Cannot convert undefined or null to object"
+    },
+    {
+      "status": "pending",
+      "attempts": 0
+    },
+    {
+      "status": "pending",
+      "attempts": 0
+    },
+    {
+      "status": "pending",
+      "attempts": 0
+    },
+    {
+      "status": "pending",
+      "attempts": 0
+    },
+    {
+      "status": "pending",
+      "attempts": 0
+    },
+    {
+      "status": "pending",
+      "attempts": 0
+    },
+    {
+      "status": "pending",
+      "attempts": 0
+    }
+  ],
+  "context": {
+    "directory": "",
+    "featureName": "",
+    "featureDescription": "",
+    "priority": "normal",
+    "execplan": ".agentos/plans/execplan-remaining-12-tasks-2026-01-19.md",
+    "pendingTasksCount": 12,
+    "nodePathPrefix": "C:\\Users\\Twisted\\AppData\\Local\\nvm\\v20.11.1",
+    "executionId": "2d61f750-c4cd-4899-b53c-ca4f02281bde",
+    "startedAt": "2026-01-20T00:15:35.983Z"
+  },
+  "result": {
+    "success": false,
+    "completedSteps": 0,
+    "totalSteps": 8,
+    "skippedSteps": 0,
+    "failedSteps": 1,
+    "summary": "Workflow execution FAILED\nCompleted: 0/8 steps, Failed: 1",
+    "outputs": {},
+    "metrics": {
+      "totalDurationMs": 12,
+      "averageStepDurationMs": 0,
+      "totalRetries": 0
+    }
+  },
+  "parameters": {
+    "execplan": ".agentos/plans/execplan-remaining-12-tasks-2026-01-19.md",
+    "pendingTasksCount": 12,
+    "nodePathPrefix": "C:\\Users\\Twisted\\AppData\\Local\\nvm\\v20.11.1"
+  },
+  "errors": [
+    {
+      "error": "Cannot convert undefined or null to object",
+      "timestamp": "2026-01-20T00:15:35.994Z"
+    },
+    {
+      "error": "Step \"undefined\" failed and workflow is configured to stop on error",
+      "timestamp": "2026-01-20T00:15:35.995Z"
+    }
+  ],
+  "completedAt": "2026-01-20T00:15:35.995Z",
+  "durationMs": 12
+}

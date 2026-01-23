@@ -1,0 +1,42 @@
+﻿node.exe : [33mThe CJS build of Vite's Node API is deprecated. See 
+https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+At C:\Users\Twisted\AppData\Roaming\npm\npx.ps1:24 char:5
++     & "node$exe"  "$basedir/node_modules/npm/bin/npx-cli.js" $args
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([33mThe CJS bu...e details.[39m:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mC:/Users/Twisted/Desktop/Nexus-02/convex[39m
+
+ [32mΓ£ô[39m api_keys/__tests__/mutations.test.ts[2m > [22mAPI Keys Mutations[2m > [22mcreate[2m > [22mshould create a new API key with valid scopes
+ [32mΓ£ô[39m api_keys/__tests__/mutations.test.ts[2m > [22mAPI Keys Mutations[2m > [22mcreate[2m > [22mshould create API key with multiple scopes
+ [32mΓ£ô[39m api_keys/__tests__/mutations.test.ts[2m > [22mAPI Keys Mutations[2m > [22mcreate[2m > [22mshould create API key with expiration date
+ [32mΓ£ô[39m api_keys/__tests__/mutations.test.ts[2m > [22mAPI Keys Mutations[2m > [22mcreate[2m > [22mshould create API key without expiration when expiresInDays is not provided
+ [32mΓ£ô[39m api_keys/__tests__/mutations.test.ts[2m > [22mAPI Keys Mutations[2m > [22mcreate[2m > [22mshould throw error for invalid scope
+ [32mΓ£ô[39m api_keys/__tests__/mutations.test.ts[2m > [22mAPI Keys Mutations[2m > [22mcreate[2m > [22mshould throw error for empty scopes array
+ [32mΓ£ô[39m api_keys/__tests__/mutations.test.ts[2m > [22mAPI Keys Mutations[2m > [22mcreate[2m > [22mshould generate unique key prefixes
+ [32mΓ£ô[39m api_keys/__tests__/mutations.test.ts[2m > [22mAPI Keys Mutations[2m > [22mrevoke[2m > [22mshould revoke an active API key
+ [32mΓ£ô[39m api_keys/__tests__/mutations.test.ts[2m > [22mAPI Keys Mutations[2m > [22mrevoke[2m > [22mshould throw error when revoking non-existent key
+ [32mΓ£ô[39m api_keys/__tests__/mutations.test.ts[2m > [22mAPI Keys Mutations[2m > [22mrevoke[2m > [22mshould throw error when key belongs to different company
+ [32mΓ£ô[39m api_keys/__tests__/mutations.test.ts[2m > [22mAPI Keys Mutations[2m > [22mrevoke[2m > [22mshould handle double revocation gracefully
+ [32mΓ£ô[39m api_keys/__tests__/mutations.test.ts[2m > [22mAPI Keys Mutations[2m > [22mupdateLastUsed[2m > [22mshould update last used timestamp for valid key
+ [32mΓ£ô[39m api_keys/__tests__/mutations.test.ts[2m > [22mAPI Keys Mutations[2m > [22mupdateLastUsed[2m > [22mshould handle non-existent key gracefully in updateLastUsed
+ [32mΓ£ô[39m api_keys/__tests__/mutations.test.ts[2m > [22mAPI Keys Queries[2m > [22mlist[2m > [22mshould list active API keys for a company
+ [32mΓ£ô[39m api_keys/__tests__/mutations.test.ts[2m > [22mAPI Keys Queries[2m > [22mlist[2m > [22mshould include inactive keys when requested
+ [32mΓ£ô[39m api_keys/__tests__/mutations.test.ts[2m > [22mAPI Keys Queries[2m > [22mlist[2m > [22mshould exclude inactive keys by default
+ [32mΓ£ô[39m api_keys/__tests__/mutations.test.ts[2m > [22mAPI Keys Queries[2m > [22mget[2m > [22mshould return API key by ID
+ [32mΓ£ô[39m api_keys/__tests__/mutations.test.ts[2m > [22mAPI Keys Queries[2m > [22mget[2m > [22mshould return null for non-existent key
+ [32mΓ£ô[39m api_keys/__tests__/mutations.test.ts[2m > [22mAPI Keys Queries[2m > [22mget[2m > [22mshould return null for key from different company
+ [32mΓ£ô[39m api_keys/__tests__/mutations.test.ts[2m > [22mAPI Keys Queries[2m > [22mvalidate[2m > [22mshould validate a valid active API key
+ [32mΓ£ô[39m api_keys/__tests__/mutations.test.ts[2m > [22mAPI Keys Queries[2m > [22mvalidate[2m > [22mshould reject inactive API key
+ [32mΓ£ô[39m api_keys/__tests__/mutations.test.ts[2m > [22mAPI Keys Queries[2m > [22mvalidate[2m > [22mshould reject expired API key
+ [32mΓ£ô[39m api_keys/__tests__/mutations.test.ts[2m > [22mAPI Keys Queries[2m > [22mvalidate[2m > [22mshould reject API key lacking required scope
+ [32mΓ£ô[39m api_keys/__tests__/mutations.test.ts[2m > [22mAPI Keys Queries[2m > [22mvalidate[2m > [22mshould accept API key with required scope
+ [32mΓ£ô[39m api_keys/__tests__/mutations.test.ts[2m > [22mAPI Keys Queries[2m > [22mvalidate[2m > [22mshould update last used timestamp on validation
+
+[2m Test Files [22m [1m[32m1 passed[39m[22m[90m (1)[39m
+[2m      Tests [22m [1m[32m25 passed[39m[22m[90m (25)[39m
+[2m   Start at [22m 18:51:37
+[2m   Duration [22m 998ms[2m (transform 331ms, setup 207ms, collect 118ms, tests 50ms, environment 0ms, prepare 241ms)[22m
+

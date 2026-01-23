@@ -1,0 +1,17 @@
+
+> nexus@1.0.0 test
+> npx vitest run
+
+[33mThe CJS build of Vite's Node API is deprecated. See https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mC:/Users/Twisted/Desktop/Nexus-02/apps/nexus[39m
+
+ [32m✓[39m src/__tests__/unit/ScreenImportVerification.test.ts [2m([22m[2m21 tests[22m[2m)[22m[90m 12[2mms[22m[39m
+ [32m✓[39m src/screens/shared/__tests__/LoadingScreen.test.ts [2m([22m[2m3 tests[22m[2m)[22m[90m 26[2mms[22m[39m
+ [32m✓[39m smoke.test.ts [2m([22m[2m2 tests[22m[2m)[22m[90m 0[2mms[22m[39m
+
+[2m Test Files [22m [1m[32m3 passed[39m[22m[90m (3)[39m
+[2m      Tests [22m [1m[32m26 passed[39m[22m[90m (26)[39m
+[2m   Start at [22m 03:33:40
+[2m   Duration [22m 445ms[2m (transform 94ms, setup 84ms, collect 35ms, tests 38ms, environment 0ms, prepare 84ms)[22m
+

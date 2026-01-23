@@ -114,6 +114,9 @@ export default defineConfig({
 
       // AI/Genkit module tests
       'ai/**/__tests__/**/*.{test,spec}.{ts,tsx}',
+
+      // API route tests
+      'api/**/__tests__/**/*.{test,spec}.{ts,tsx}',
     ],
 
     // Exclude patterns

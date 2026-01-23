@@ -247,7 +247,8 @@ When choosing an agent, consider:
 - **Visual verification needed** → Gemini CLI
 
 ### 4. **Component Ownership**
-- **apps/manager or apps/driver** → Gemini CLI
+- **apps/nexus/** → Gemini CLI (single app with role-based UI)
+- **apps/manager or apps/driver** → Gemini CLI (legacy reference only)
 - **convex/ or ai/** → Claude Code
 - **.github/ or .husky/** → Codex
 

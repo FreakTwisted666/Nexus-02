@@ -1,0 +1,40 @@
+{
+  "version": "1.0.0",
+  "steps": [
+    "Stabilize Node: prefix PATH for Node 20.11.1; confirm `node -v` is v20.11.1 before running any agent/test tooling.",
+    "Confirm AgentOS status; list pending tasks; open `.agentos/plans/execplan-remaining-12-tasks-2026-01-19.md` as source of truth.",
+    "Tier 1a (fast): run focused manager test `apps/manager` ShipmentListScreen suite; address any remaining failures.",
+    "Tier 1b: run full `apps/manager` Vitest suite; fix incrementally until green (or record a timeboxed exception in ExecPlan Decision Log).",
+    "Tier 1c: run repo `npm test` under Node 20; fix only relevant failures.",
+    "Delegate implementation by agent routing: Gemini CLI for `apps/*` UI tasks (auth screens/flows, LiveMap, POD geofence, DnD assignment, offline caching) with Convex MCP for UI-coupled `convex/*`; Claude Code for `ai/*` + `convex/*` backend/AI tasks (ORS verification, RAG seeding, BYOK, rate limiting); Codex for CI/CD workflow validation + test stabilization.",
+    "Integrate delegated outputs: resolve conflicts, rerun Tier 1 tests, and do quick manual smoke checklist for auth/live map/geofence.",
+    "Mark completed AgentOS tasks; update ExecPlan Progress/Decision Log; store any new stable facts in AgentOS memory."
+  ],
+  "continueOnError": false,
+  "id": "custom-0cd93d13",
+  "name": "remaining-12-delegated-execplan",
+  "description": "Runbook for completing the remaining AgentOS tasks in `.agentos/plans/execplan-remaining-12-tasks-2026-01-19.md`: stabilize Node 20, delegate by agent (Gemini UI+Convex MCP, Claude backend/AI, Codex tests/CI), integrate, and validate (`npm test`).",
+  "category": "custom",
+  "requiredTools": [
+    null
+  ],
+  "globalParameters": {
+    "directory": "",
+    "featureName": "",
+    "featureDescription": "",
+    "priority": "normal"
+  },
+  "tags": [
+    "development",
+    "feature",
+    "full-stack",
+    "agentos",
+    "execplan",
+    "delegation",
+    "testing",
+    "nexus",
+    "remaining-tasks"
+  ],
+  "createdAt": "2026-01-20T00:15:21.244Z",
+  "updatedAt": "2026-01-20T00:15:21.247Z"
+}

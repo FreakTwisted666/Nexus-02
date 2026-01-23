@@ -1,0 +1,741 @@
+node.exe : [33mThe CJS build of Vite's Node API is deprecated. See 
+https://vite.dev/guide/troubleshooting.html#vite-cjs-node-api-deprecated for more details.[39m
+At C:\Users\Twisted\AppData\Roaming\npm\npx.ps1:24 char:5
++     & "node$exe"  "$basedir/node_modules/npm/bin/npx-cli.js" $args
++     ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: ([33mThe CJS bu...e details.[39m:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+[1m[7m[36m RUN [39m[27m[22m [36mv2.1.9 [39m[90mC:/Users/Twisted/Desktop/Nexus-02/convex[39m
+      [2mCoverage enabled with [22m[33mv8[39m
+
+ [31m???[39m tracking_tokens/__tests__/mutations.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [31m???[39m shipments/__tests__/crud.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [32m???[39m lib/__tests__/auth-utils.test.ts [2m([22m[2m23 tests[22m[2m)[22m[90m 42[2mms[22m[39m
+ [32m???[39m auth/__tests__/requireCompanyShipment.test.ts [2m([22m[2m15 tests[22m[2m)[22m[90m 34[2mms[22m[39m
+ [32m???[39m cost_tracking/__tests__/costTracking.test.ts [2m([22m[2m41 tests[22m[2m)[22m[90m 55[2mms[22m[39m
+ [32m???[39m tracking_tokens/__tests__/queries.test.ts [2m([22m[2m30 tests[22m[2m)[22m[90m 105[2mms[22m[39m
+ [32m???[39m gps_logs/__tests__/queries.test.ts [2m([22m[2m35 tests[22m[2m)[22m[90m 107[2mms[22m[39m
+ [32m???[39m gps_logs/__tests__/fraudMutations.test.ts [2m([22m[2m27 tests[22m[2m)[22m[90m 149[2mms[22m[39m
+ [31m???[39m gps_logs/__tests__/mutations.test.ts [2m([22m[2m32 tests[22m[2m | [22m[31m3 failed[39m[2m)[22m[90m 183[2mms[22m[39m
+[31m   [31m??[31m GPS Log Mutations - logGPSPoint[2m > [22mAuthentication & Authorization[2m > [22mshould throw error if driver profile not found[90m 24[2mms[22m[31m[39m
+[31m     ??? expected [Function] to throw error including 'Driver profile not found' but got 'User profile not found: No user or dr???'[39m
+[31m   [31m??[31m GPS Log Mutations - batchLogGPSPoints[2m > [22mBatch Processing[2m > [22mshould detect teleportation between consecutive logs[90m 6[2mms[22m[31m[39m
+[31m     ??? expected { success: true, processed: 3, ???(2) } to have property "teleportationIncidents" with value 1[39m
+[31m   [31m??[31m GPS Log Mutations - batchLogGPSPoints[2m > [22mBatch Processing[2m > [22mshould increment fraud incidents for teleportation[90m 3[2mms[22m[31m[39m
+[31m     ??? expected undefined to be defined[39m
+ [31m???[39m shipments/__tests__/assignment.test.ts [2m([22m[2m31 tests[22m[2m | [22m[31m8 failed[39m[2m)[22m[90m 243[2mms[22m[39m
+[31m   [31m??[31m Driver Assignment and POD[2m > [22massignDriver[2m > [22mshould prevent reassignment of already assigned shipments[90m 24[2mms[22m[31m[39m
+[31m     ??? expected [Function] to throw error including 'Shipment already assigned to driver d???' but got 'Cannot assign driver with status \'pe???'[39m
+[31m   [31m??[31m Driver Assignment and POD[2m > [22massignDriver[2m > [22mshould validate driver exists[90m 4[2mms[22m[31m[39m
+[31m     ??? expected [Function] to throw error including 'Driver not found' but got 'Cannot assign driver with status \'pe???'[39m
+[31m   [31m??[31m Driver Assignment and POD[2m > [22msubmitPOD[2m > [22mshould allow POD without signature when package does not require signature[90m 8[2mms[22m[31m[39m
+[31m     ??? Forbidden: Requires one of [driver, manager, admin] role(s), but user has role 'undefined'[39m
+[31m   [31m??[31m Driver Assignment and POD[2m > [22msubmitPOD[2m > [22mshould only accept POD for in_transit shipments[90m 10[2mms[22m[31m[39m
+[31m     ??? promise resolved "{ _id: 'ship_assigned_001', ???(18) }" instead of rejecting[39m
+[31m   [31m??[31m Driver Assignment and POD[2m > [22msubmitPOD[2m > [22mshould allow drivers to submit POD for their own shipments[90m 6[2mms[22m[31m[39m
+[31m     ??? Forbidden: Requires one of [driver, manager, admin] role(s), but user has role 'undefined'[39m
+[31m   [31m??[31m Driver Assignment and POD[2m > [22msubmitPOD[2m > [22mshould prevent drivers from submitting POD for other drivers shipments[90m 21[2mms[22m[31m[39m
+[31m     ??? expected [Function] to throw error including 'Forbidden: You can only submit POD fo???' but got 'Forbidden: Requires one of [driver, m???'[39m
+[31m   [31m??[31m Driver Assignment and POD[2m > [22mAssignment and POD Workflow[2m > [22mshould support complete assignment to delivery flow[90m 4[2mms[22m[31m[39m
+[31m     ??? Cannot assign driver with status 'pending': Only active drivers can be assigned shipments[39m
+[31m   [31m??[31m Driver Assignment and POD[2m > [22mAssignment and POD Workflow[2m > [22mshould prevent POD submission for unassigned shipments[90m 6[2mms[22m[31m[39m
+[31m     ??? promise resolved "{ _id: 'ship_pending_001', ???(18) }" instead of rejecting[39m
+ [31m???[39m shipments/__tests__/queries.test.ts [2m([22m[2m36 tests[22m[2m | [22m[31m11 failed[39m[2m)[22m[90m 189[2mms[22m[39m
+[31m   [31m??[31m Shipment Queries[2m > [22mgetById[2m > [22mshould retrieve shipment by ID[90m 28[2mms[22m[31m[39m
+[31m     ??? expected "spy" to be called with arguments: [ 'ship_pending_001' ][90m
+
+Received: 
+
+[31m[90m
+
+Number of calls: [1m0[22m
+[31m[39m
+[31m   [31m??[31m Shipment Queries[2m > [22mgetById[2m > [22mshould return null for non-existent shipment[90m 4[2mms[22m[31m[39m
+[31m     ??? Shipment not found[39m
+[31m   [31m??[31m Shipment Queries[2m > [22mgetById[2m > [22mshould enforce company scoping[90m 2[2mms[22m[31m[39m
+[31m     ??? expected "spy" to be called at least once[39m
+[31m   [31m??[31m Shipment Queries[2m > [22mgetByDriver[2m > [22mshould allow drivers to get their own shipments[90m 3[2mms[22m[31m[39m
+[31m     ??? query2.filter is not a function[39m
+[31m   [31m??[31m Shipment Queries[2m > [22mlistPending[2m > [22mshould only return pending status shipments[90m 3[2mms[22m[31m[39m
+[31m     ??? expected "spy" to be called with arguments: [ 'status', 'pending' ][90m
+
+Received: 
+
+[31m[90m
+
+Number of calls: [1m0[22m
+[31m[39m
+[31m   [31m??[31m Shipment Queries[2m > [22mlistByStatus[2m > [22mshould validate driver belongs to company when filtering[90m 12[2mms[22m[31m[39m
+[31m     ??? expected [Function] to throw error including 'Driver not found or does not belong t???' but got 'Cannot read properties of undefined (???'[39m
+[31m   [31m??[31m Shipment Queries[2m > [22mlistByStatus[2m > [22mshould support all status values[90m 11[2mms[22m[31m[39m
+[31m     ??? expected "spy" to be called with arguments: [ 'status', 'pending' ][90m
+
+Received: 
+
+[31m[90m
+
+Number of calls: [1m0[22m
+[31m[39m
+[31m   [31m??[31m Shipment Queries[2m > [22mlistByCompany[2m > [22mshould filter by date range when provided[90m 5[2mms[22m[31m[39m
+[31m     ??? Cannot read properties of undefined (reading 'gte')[39m
+[31m   [31m??[31m Shipment Queries[2m > [22mlistByCompany[2m > [22mshould handle combined filters[90m 4[2mms[22m[31m[39m
+[31m     ??? q.eq is not a function[39m
+[31m   [31m??[31m Shipment Queries[2m > [22mQuery Performance and Indexing[2m > [22mshould use by_company index with status filter[90m 7[2mms[22m[31m[39m
+[31m     ??? expected "spy" to be called with arguments: [ 'companyId', 'comp_test_company' ][90m
+
+Received: 
+
+[31m[90m
+
+Number of calls: [1m0[22m
+[31m[39m
+[31m   [31m??[31m Shipment Queries[2m > [22mEdge Cases and Error Handling[2m > [22mshould handle null driver ID in getByDriver[90m 2[2mms[22m[31m[39m
+[31m     ??? Cannot read properties of undefined (reading 'withIndex')[39m
+ [32m???[39m lib/__tests__/auth.test.ts [2m([22m[2m13 tests[22m[2m)[22m[90m 38[2mms[22m[39m
+ [32m???[39m shipments/__tests__/workflow.test.ts [2m([22m[2m4 tests[22m[2m)[22m[90m 23[2mms[22m[39m
+ [31m???[39m gps_logs/__tests__/module.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[90m 41[2mms[22m[39m
+[31m   [31m??[31m GPS Module - Phase 4 (Sprint 5)[2m > [22mT036: Telemetry analyzer (speed anomalies) + route trail retrieval[90m 18[2mms[22m[31m[39m
+[31m     ??? Forbidden: Route does not belong to your company[39m
+ [31m???[39m lib/__tests__/shipments.test.ts [2m([22m[2m4 tests[22m[2m | [22m[31m1 failed[39m[2m)[22m[90m 39[2mms[22m[39m
+[31m   [31m??[31m convex/lib/auth - shipment scoping helpers[2m > [22mrequireCompanyShipment() allows driver access only to assigned shipments[90m 23[2mms[22m[31m[39m
+[31m     ??? promise rejected "AuthError: Forbidden: Shipment does not b??? { code: '???' }" instead of resolving[39m
+ [32m???[39m lib/__tests__/rbac.test.ts [2m([22m[2m5 tests[22m[2m)[22m[90m 22[2mms[22m[39m
+ [31m???[39m tracking_tokens/__tests__/tracking.test.ts [2m([22m[2m0 test[22m[2m)[22m
+ [32m???[39m gps_logs/__tests__/validation.test.ts [2m([22m[2m25 tests[22m[2m)[22m[90m 18[2mms[22m[39m
+
+[31m??????????????????[1m[7m Failed Suites 3 [27m[22m?????????????????????[39m
+
+[31m[1m[7m FAIL [27m[22m[39m shipments/__tests__/crud.test.ts[2m [ shipments/__tests__/crud.test.ts ][22m
+[31m[1mError[22m: Transform failed with 1 error:
+C:/Users/Twisted/Desktop/Nexus-02/convex/shipments/__tests__/crud.test.ts:790:0: ERROR: Unexpected "}"[39m
+  Plugin: [35mvite:esbuild[39m
+  File: [36mC:/Users/Twisted/Desktop/Nexus-02/convex/shipments/__tests__/crud.test.ts[39m:790:0
+[33m  
+  [33mUnexpected "}"[33m
+  788|      });
+  789|    });
+  790|  });
+     |  ^
+  791|  
+  [39m
+[90m [2m???[22m failureErrorWithLog ../node_modules/esbuild/lib/main.js:[2m1472:15[22m[39m
+[90m [2m???[22m ../node_modules/esbuild/lib/main.js:[2m755:50[22m[39m
+[90m [2m???[22m responseCallbacks.<computed> ../node_modules/esbuild/lib/main.js:[2m622:9[22m[39m
+[90m [2m???[22m handleIncomingPacket ../node_modules/esbuild/lib/main.js:[2m677:12[22m[39m
+[90m [2m???[22m Socket.readFromStdout ../node_modules/esbuild/lib/main.js:[2m600:7[22m[39m
+
+[31m[2m?????????????????????????????????????????????????????????????????????[1/27]???[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m tracking_tokens/__tests__/mutations.test.ts[2m [ 
+tracking_tokens/__tests__/mutations.test.ts ][22m
+[31m[1mError[22m: Transform failed with 1 error:
+C:/Users/Twisted/Desktop/Nexus-02/convex/tracking_tokens/__tests__/mutations.test.ts:180:29: ERROR: Expected 
+identifier but found "("[39m
+  Plugin: [35mvite:esbuild[39m
+  File: [36mC:/Users/Twisted/Desktop/Nexus-02/convex/tracking_tokens/__tests__/mutations.test.ts[39m:180:29
+[33m  
+  [33mExpected identifier but found "("[33m
+  178|  
+  179|          return {
+  180|            withIndex: vi.fn().((_index: string, fn: (q: any) => any) => {
+     |                               ^
+  181|              fn(mockChain);
+  182|              return mockChain;
+  [39m
+[90m [2m???[22m failureErrorWithLog ../node_modules/esbuild/lib/main.js:[2m1472:15[22m[39m
+[90m [2m???[22m ../node_modules/esbuild/lib/main.js:[2m755:50[22m[39m
+[90m [2m???[22m responseCallbacks.<computed> ../node_modules/esbuild/lib/main.js:[2m622:9[22m[39m
+[90m [2m???[22m handleIncomingPacket ../node_modules/esbuild/lib/main.js:[2m677:12[22m[39m
+[90m [2m???[22m Socket.readFromStdout ../node_modules/esbuild/lib/main.js:[2m600:7[22m[39m
+
+[31m[2m?????????????????????????????????????????????????????????????????????[2/27]???[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m tracking_tokens/__tests__/tracking.test.ts[2m [ 
+tracking_tokens/__tests__/tracking.test.ts ][22m
+[31m[1mTypeError[22m: Cannot set property crypto of #<Object> which has only a getter[39m
+[36m [2m???[22m tracking_tokens/__tests__/tracking.test.ts:[2m18:8[22m[39m
+    [90m 16| [39m
+    [90m 17| [39m[90m// Mock crypto for testing[39m
+    [90m 18| [39mglobal[33m.[39mcrypto [33m=[39m {
+    [90m   | [39m       [31m^[39m
+    [90m 19| [39m  getRandomValues[33m:[39m (array[33m:[39m [33mUint8Array[39m) [33m=>[39m {
+    [90m 20| [39m    [35mfor[39m ([35mlet[39m i [33m=[39m [34m0[39m[33m;[39m i [33m<[39m 
+array[33m.[39mlength[33m;[39m i[33m++[39m) {
+
+[31m[2m?????????????????????????????????????????????????????????????????????[3/27]???[22m[39m
+
+[31m??????????????????[1m[7m Failed Tests 24 [27m[22m?????????????????????[39m
+
+[31m[1m[7m FAIL [27m[22m[39m lib/__tests__/shipments.test.ts[2m > [22mconvex/lib/auth - shipment scoping 
+helpers[2m > [22mrequireCompanyShipment() allows driver access only to assigned shipments
+[31m[1mAssertionError[22m: promise rejected "AuthError: Forbidden: Shipment does not b??? { code: '???' }" instead 
+of resolving[39m
+[36m [2m???[22m lib/__tests__/shipments.test.ts:[2m136:67[22m[39m
+    [90m134| [39m    })[33m;[39m
+    [90m135| [39m
+    [90m136| [39m    [35mawait[39m [34mexpect[39m([34mrequireCompanyShipment[39m(ctx[33m,[39m 
+shipmentAssigned[33m.[39m_id))[33m.[39mre???
+    [90m   | [39m                                                                  [31m^[39m
+    [90m137| [39m    [35mawait[39m [34mexpect[39m([34mrequireCompanyShipment[39m(ctx[33m,[39m 
+shipmentAssignedToOtherDr???
+    [90m138| [39m      name[33m:[39m [32m'AuthError'[39m[33m,[39m
+
+[31m[1mCaused by: AuthError[22m: Forbidden: Shipment does not belong to your company[39m
+[36m [2m???[22m Module.requireCompanyShipment lib/auth.ts:[2m459:11[22m[39m
+[90m [2m???[22m lib/__tests__/shipments.test.ts:[2m136:5[22m[39m
+
+[31m[2m??????????????????????????????????????????????????????????????????????????????????????????[22m[39m
+[31m[1mSerialized Error:[22m[39m [90m{ code: 'FORBIDDEN' }[39m
+[31m[2m?????????????????????????????????????????????????????????????????????[4/27]???[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m gps_logs/__tests__/module.test.ts[2m > [22mGPS Module - Phase 4 (Sprint 5)[2m > 
+[22mT036: Telemetry analyzer (speed anomalies) + route trail retrieval
+[31m[1mError[22m: Forbidden: Route does not belong to your company[39m
+[36m [2m???[22m Object.handler gps_logs/getRouteHistory.ts:[2m57:13[22m[39m
+    [90m 55| [39m    [90m// Step 3: Verify route belongs to user's company[39m
+    [90m 56| [39m    [35mif[39m (route[33m.[39mcompanyId [33m!==[39m user[33m.[39mcompanyId) {
+    [90m 57| [39m      [35mthrow[39m [35mnew[39m [33mError[39m([32m"Forbidden: Route does not belong to your 
+compan[39m???
+    [90m   | [39m            [31m^[39m
+    [90m 58| [39m    }
+    [90m 59| [39m
+[90m [2m???[22m gps_logs/__tests__/module.test.ts:[2m182:19[22m[39m
+
+[31m[2m?????????????????????????????????????????????????????????????????????[5/27]???[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m gps_logs/__tests__/mutations.test.ts[2m > [22mGPS Log Mutations - logGPSPoint[2m 
+> [22mAuthentication & Authorization[2m > [22mshould throw error if driver profile not found
+[31m[1mAssertionError[22m: expected [Function] to throw error including 'Driver profile not found' but got 'User 
+profile not found: No user or dr???'[39m
+
+Expected: [32m"[7mDriver profile not foun[27md"[39m
+Received: [31m"[7mUser profile not found: No user or driver profile exists for test_user_i[27md"[39m
+
+[36m [2m???[22m gps_logs/__tests__/mutations.test.ts:[2m114:7[22m[39m
+    [90m112| [39m      mockCtx[33m.[39mrunQuery [33m=[39m 
+vi[33m.[39m[34mfn[39m()[33m.[39m[34mmockResolvedValue[39m([35mnull[39m)[33m;[39m
+    [90m113| [39m
+    [90m114| [39m      [35mawait[39m [34mexpect[39m(
+    [90m   | [39m      [31m^[39m
+    [90m115| [39m        mutationDef[33m.[39m[34mhandler[39m(mockCtx[33m,[39m {
+    [90m116| [39m          lat[33m:[39m [34m14.5995[39m[33m,[39m
+
+[31m[2m?????????????????????????????????????????????????????????????????????[6/27]???[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m gps_logs/__tests__/mutations.test.ts[2m > [22mGPS Log Mutations - 
+batchLogGPSPoints[2m > [22mBatch Processing[2m > [22mshould detect teleportation between consecutive logs
+[31m[1mAssertionError[22m: expected { success: true, processed: 3, ???(2) } to have property 
+"teleportationIncidents" with value 1[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- 1[39m
+[31m+ 0[39m
+
+[36m [2m???[22m gps_logs/__tests__/mutations.test.ts:[2m728:22[22m[39m
+    [90m726| [39m      [35mconst[39m result [33m=[39m [35mawait[39m 
+mutationDef[33m.[39m[34mhandler[39m(mockCtx[33m,[39m { logs })[33m;[39m
+    [90m727| [39m
+    [90m728| [39m      
+[34mexpect[39m(result)[33m.[39m[34mtoHaveProperty[39m([32m'teleportationIncidents'[39m[33m,[39m 
+[34m1[39m)[33m;[39m
+    [90m   | [39m                     [31m^[39m
+    [90m729| [39m    })[33m;[39m
+    [90m730| [39m
+
+[31m[2m?????????????????????????????????????????????????????????????????????[7/27]???[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m gps_logs/__tests__/mutations.test.ts[2m > [22mGPS Log Mutations - 
+batchLogGPSPoints[2m > [22mBatch Processing[2m > [22mshould increment fraud incidents for teleportation
+[31m[1mAssertionError[22m: expected undefined to be defined[39m
+[36m [2m???[22m gps_logs/__tests__/mutations.test.ts:[2m805:31[22m[39m
+    [90m803| [39m      )[33m;[39m
+    [90m804| [39m
+    [90m805| [39m      [34mexpect[39m(fraudUpdateCall)[33m.[39m[34mtoBeDefined[39m()[33m;[39m
+    [90m   | [39m                              [31m^[39m
+    [90m806| [39m    })[33m;[39m
+    [90m807| [39m  })[33m;[39m
+
+[31m[2m?????????????????????????????????????????????????????????????????????[8/27]???[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m shipments/__tests__/assignment.test.ts[2m > [22mDriver Assignment and POD[2m > 
+[22massignDriver[2m > [22mshould prevent reassignment of already assigned shipments
+[31m[1mAssertionError[22m: expected [Function] to throw error including 'Shipment already assigned to driver d???' 
+but got 'Cannot assign driver with status \'pe???'[39m
+
+Expected: [32m"[7mShipment already assigned to dr[27mive[7mr[27m driver[7m_active_123[27m"[39m
+Received: [31m"[7mCannot assign driver with status 'pending': Only act[27mive driver[7ms can be assigned 
+shipments[27m"[39m
+
+[36m [2m???[22m shipments/__tests__/assignment.test.ts:[2m132:7[22m[39m
+    [90m130| [39m      
+context[33m.[39mdb[33m.[39m[35mget[39m[33m.[39m[34mmockResolvedValueOnce[39m(assignedWithDriver)[33m;[39m
+    [90m131| [39m
+    [90m132| [39m      [35mawait[39m [34mexpect[39m(
+    [90m   | [39m      [31m^[39m
+    [90m133| [39m        [34mh[39m(assignDriverQuery)(
+    [90m134| [39m          context [35mas[39m any[33m,[39m
+
+[31m[2m?????????????????????????????????????????????????????????????????????[9/27]???[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m shipments/__tests__/assignment.test.ts[2m > [22mDriver Assignment and POD[2m > 
+[22massignDriver[2m > [22mshould validate driver exists
+[31m[1mAssertionError[22m: expected [Function] to throw error including 'Driver not found' but got 'Cannot assign 
+driver with status \'pe???'[39m
+
+Expected: [32m"Driver not found"[39m
+Received: [31m"Cannot assign driver with status 'pending': Only active drivers can be assigned shipments"[39m
+
+[36m [2m???[22m shipments/__tests__/assignment.test.ts:[2m148:7[22m[39m
+    [90m146| [39m        [33m.[39m[34mmockResolvedValueOnce[39m([35mnull[39m)[33m;[39m [90m// Driver not 
+found[39m
+    [90m147| [39m
+    [90m148| [39m      [35mawait[39m [34mexpect[39m(
+    [90m   | [39m      [31m^[39m
+    [90m149| [39m        [34mh[39m(assignDriverQuery)(
+    [90m150| [39m          context [35mas[39m any[33m,[39m
+
+[31m[2m??????????????????????????????????????????????????????????????????[10/27]???[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m shipments/__tests__/assignment.test.ts[2m > [22mDriver Assignment and POD[2m > 
+[22msubmitPOD[2m > [22mshould allow POD without signature when package does not require signature
+[31m[1mAuthError[22m: Forbidden: Requires one of [driver, manager, admin] role(s), but user has role 
+'undefined'[39m
+[36m [2m???[22m Module.requireRole lib/auth.ts:[2m273:11[22m[39m
+    [90m271| [39m  [90m// Step 3: Validate role against allowed roles[39m
+    [90m272| [39m  [35mif[39m ([33m![39mallowedRoles[33m.[39m[34mincludes[39m(userRole)) {
+    [90m273| [39m    [35mthrow[39m [35mnew[39m [33mAuthError[39m(
+    [90m   | [39m          [31m^[39m
+    [90m274| [39m      [32m`Forbidden: Requires one of 
+[[39m[36m${[39mallowedRoles[33m.[39m[34mjoin[39m([32m", "[39m)[36m}[39m[32m] role(s)[39m???
+    [90m275| [39m      [32m"FORBIDDEN"[39m
+[90m [2m???[22m handler shipments/mutations/submitPOD.ts:[2m103:18[22m[39m
+[90m [2m???[22m shipments/__tests__/assignment.test.ts:[2m308:7[22m[39m
+
+[31m[2m??????????????????????????????????????????????????????????????????[11/27]???[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m shipments/__tests__/assignment.test.ts[2m > [22mDriver Assignment and POD[2m > 
+[22msubmitPOD[2m > [22mshould only accept POD for in_transit shipments
+[31m[1mAssertionError[22m: promise resolved "{ _id: 'ship_assigned_001', ???(18) }" instead of rejecting[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [Error: rejected promise][39m
+[31m+ Object {[39m
+[31m+   "_id": "ship_assigned_001",[39m
+[31m+   "aiMetadata": undefined,[39m
+[31m+   "companyId": "comp_test_company",[39m
+[31m+   "createdAt": 1769067449325,[39m
+[31m+   "customerId": "customer_test_customer",[39m
+[31m+   "delivery": Object {[39m
+[31m+     "address": "789 Commerce St, Ortigas Center, Pasig",[39m
+[31m+     "coordinates": Object {[39m
+[31m+       "lat": 14.5853,[39m
+[31m+       "lng": 121.0574,[39m
+[31m+     },[39m
+[31m+     "instructions": "Leave with guard if recipient not available",[39m
+[31m+     "timeWindow": Object {[39m
+[31m+       "end": 1769173200000,[39m
+[31m+       "start": 1769160600000,[39m
+[31m+     },[39m
+[31m+   },[39m
+[31m+   "deliveryCoordinates": Object {[39m
+[31m+     "lat": 14.676,[39m
+[31m+     "lng": 121.0437,[39m
+[31m+   },[39m
+[31m+   "driverId": "driver_active_123",[39m
+[31m+   "package": Object {[39m
+[31m+     "description": "Electronics package - Handle with care",[39m
+[31m+     "dimensions": Object {[39m
+[31m+       "h": 15,[39m
+[31m+       "l": 30,[39m
+[31m+       "w": 20,[39m
+[31m+     },[39m
+[31m+     "weight": 5.5,[39m
+[31m+   },[39m
+[31m+   "packageDetails": Object {[39m
+[31m+     "description": "Test package",[39m
+[31m+     "dimensions": Object {[39m
+[31m+       "h": 15,[39m
+[31m+       "l": 30,[39m
+[31m+       "w": 20,[39m
+[31m+     },[39m
+[31m+     "requiresSignature": true,[39m
+[31m+     "weight": 5.5,[39m
+[31m+   },[39m
+[31m+   "pickup": Object {[39m
+[31m+     "address": "Warehouse A, Port Area, Manila",[39m
+[31m+     "coordinates": Object {[39m
+[31m+       "lat": 14.5869,[39m
+[31m+       "lng": 120.9698,[39m
+[31m+     },[39m
+[31m+     "timeWindow": Object {[39m
+[31m+       "end": 1769158800000,[39m
+[31m+       "start": 1769130000000,[39m
+[31m+     },[39m
+[31m+   },[39m
+[31m+   "podId": undefined,[39m
+[31m+   "podLocation": undefined,[39m
+[31m+   "podSignature": undefined,[39m
+[31m+   "podTimestamp": undefined,[39m
+[31m+   "priority": "normal",[39m
+[31m+   "status": "assigned",[39m
+[31m+   "trackingNumber": "NXS-2024-002",[39m
+[31m+   "updatedAt": 1769071049325,[39m
+[31m+ }[39m
+
+[36m [2m???[22m shipments/__tests__/assignment.test.ts:[2m330:7[22m[39m
+    [90m328| [39m      [35mawait[39m [34mexpect[39m(
+    [90m329| [39m        [34mh[39m(submitPODQuery)(context [35mas[39m any[33m,[39m validPODData)
+    [90m330| [39m      )[33m.[39mrejects[33m.[39m[34mtoThrow[39m([32m`Cannot submit POD for shipment with 
+status 'a[39m???
+    [90m   | [39m      [31m^[39m
+    [90m331| [39m    })[33m;[39m
+    [90m332| [39m
+
+[31m[2m??????????????????????????????????????????????????????????????????[12/27]???[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m shipments/__tests__/assignment.test.ts[2m > [22mDriver Assignment and POD[2m > 
+[22msubmitPOD[2m > [22mshould allow drivers to submit POD for their own shipments
+[31m[1mAuthError[22m: Forbidden: Requires one of [driver, manager, admin] role(s), but user has role 
+'undefined'[39m
+[36m [2m???[22m requireRole lib/auth.ts:[2m273:11[22m[39m
+    [90m271| [39m  [90m// Step 3: Validate role against allowed roles[39m
+    [90m272| [39m  [35mif[39m ([33m![39mallowedRoles[33m.[39m[34mincludes[39m(userRole)) {
+    [90m273| [39m    [35mthrow[39m [35mnew[39m [33mAuthError[39m(
+    [90m   | [39m          [31m^[39m
+    [90m274| [39m      [32m`Forbidden: Requires one of 
+[[39m[36m${[39mallowedRoles[33m.[39m[34mjoin[39m([32m", "[39m)[36m}[39m[32m] role(s)[39m???
+    [90m275| [39m      [32m"FORBIDDEN"[39m
+[90m [2m???[22m Module.requireCompanyShipment lib/auth.ts:[2m444:16[22m[39m
+[90m [2m???[22m handler shipments/mutations/submitPOD.ts:[2m106:22[22m[39m
+[90m [2m???[22m shipments/__tests__/assignment.test.ts:[2m362:7[22m[39m
+
+[31m[2m??????????????????????????????????????????????????????????????????[13/27]???[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m shipments/__tests__/assignment.test.ts[2m > [22mDriver Assignment and POD[2m > 
+[22msubmitPOD[2m > [22mshould prevent drivers from submitting POD for other drivers shipments
+[31m[1mAssertionError[22m: expected [Function] to throw error including 'Forbidden: You can only submit POD fo???' 
+but got 'Forbidden: Requires one of [driver, m???'[39m
+
+Expected: [32m"Forbidden: [7mYou can only submit POD for your own assigned shipments[27m"[39m
+Received: [31m"Forbidden: [7mRequires one of [driver, manager, admin] role(s), but user has role 
+'undefined'[27m"[39m
+
+[36m [2m???[22m shipments/__tests__/assignment.test.ts:[2m386:7[22m[39m
+    [90m384| [39m        })[33m;[39m
+    [90m385| [39m
+    [90m386| [39m      [35mawait[39m [34mexpect[39m(
+    [90m   | [39m      [31m^[39m
+    [90m387| [39m        [34mh[39m(submitPODQuery)(context [35mas[39m any[33m,[39m validPODData)
+    [90m388| [39m      )[33m.[39mrejects[33m.[39m[34mtoThrow[39m([32m'Forbidden: You can only submit POD for 
+your o[39m???
+
+[31m[2m??????????????????????????????????????????????????????????????????[14/27]???[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m shipments/__tests__/assignment.test.ts[2m > [22mDriver Assignment and POD[2m > 
+[22mAssignment and POD Workflow[2m > [22mshould support complete assignment to delivery flow
+[31m[1mError[22m: Cannot assign driver with status 'pending': Only active drivers can be assigned shipments[39m
+[36m [2m???[22m handler shipments/mutations/assignDriver.ts:[2m102:13[22m[39m
+    [90m100| [39m    [90m// Validation: Driver must be in "active" status[39m
+    [90m101| [39m    [35mif[39m (driver[33m.[39mstatus [33m!==[39m [32m"active"[39m) {
+    [90m102| [39m      [35mthrow[39m [35mnew[39m [33mError[39m(
+    [90m   | [39m            [31m^[39m
+    [90m103| [39m        [32m`Cannot assign driver with status 
+'[39m[36m${[39mdriver[33m.[39mstatus[36m}[39m[32m': Only act[39m???
+    [90m104| [39m      )[33m;[39m
+[90m [2m???[22m shipments/__tests__/assignment.test.ts:[2m555:7[22m[39m
+
+[31m[2m??????????????????????????????????????????????????????????????????[15/27]???[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m shipments/__tests__/assignment.test.ts[2m > [22mDriver Assignment and POD[2m > 
+[22mAssignment and POD Workflow[2m > [22mshould prevent POD submission for unassigned shipments
+[31m[1mAssertionError[22m: promise resolved "{ _id: 'ship_pending_001', ???(18) }" instead of rejecting[39m
+
+[32m- Expected[39m
+[31m+ Received[39m
+
+[32m- [Error: rejected promise][39m
+[31m+ Object {[39m
+[31m+   "_id": "ship_pending_001",[39m
+[31m+   "aiMetadata": undefined,[39m
+[31m+   "companyId": "comp_test_company",[39m
+[31m+   "createdAt": 1769067449325,[39m
+[31m+   "customerId": "customer_test_customer",[39m
+[31m+   "delivery": Object {[39m
+[31m+     "address": "789 Commerce St, Ortigas Center, Pasig",[39m
+[31m+     "coordinates": Object {[39m
+[31m+       "lat": 14.5853,[39m
+[31m+       "lng": 121.0574,[39m
+[31m+     },[39m
+[31m+     "instructions": "Leave with guard if recipient not available",[39m
+[31m+     "timeWindow": Object {[39m
+[31m+       "end": 1769173200000,[39m
+[31m+       "start": 1769160600000,[39m
+[31m+     },[39m
+[31m+   },[39m
+[31m+   "deliveryCoordinates": Object {[39m
+[31m+     "lat": 14.676,[39m
+[31m+     "lng": 121.0437,[39m
+[31m+   },[39m
+[31m+   "driverId": undefined,[39m
+[31m+   "package": Object {[39m
+[31m+     "description": "Electronics package - Handle with care",[39m
+[31m+     "dimensions": Object {[39m
+[31m+       "h": 15,[39m
+[31m+       "l": 30,[39m
+[31m+       "w": 20,[39m
+[31m+     },[39m
+[31m+     "weight": 5.5,[39m
+[31m+   },[39m
+[31m+   "packageDetails": Object {[39m
+[31m+     "description": "Test package",[39m
+[31m+     "dimensions": Object {[39m
+[31m+       "h": 15,[39m
+[31m+       "l": 30,[39m
+[31m+       "w": 20,[39m
+[31m+     },[39m
+[31m+     "requiresSignature": true,[39m
+[31m+     "weight": 5.5,[39m
+[31m+   },[39m
+[31m+   "pickup": Object {[39m
+[31m+     "address": "Warehouse A, Port Area, Manila",[39m
+[31m+     "coordinates": Object {[39m
+[31m+       "lat": 14.5869,[39m
+[31m+       "lng": 120.9698,[39m
+[31m+     },[39m
+[31m+     "timeWindow": Object {[39m
+[31m+       "end": 1769158800000,[39m
+[31m+       "start": 1769130000000,[39m
+[31m+     },[39m
+[31m+   },[39m
+[31m+   "podId": undefined,[39m
+[31m+   "podLocation": undefined,[39m
+[31m+   "podSignature": undefined,[39m
+[31m+   "podTimestamp": undefined,[39m
+[31m+   "priority": "normal",[39m
+[31m+   "status": "pending",[39m
+[31m+   "trackingNumber": "NXS-2024-001",[39m
+[31m+   "updatedAt": 1769071049325,[39m
+[31m+ }[39m
+
+[36m [2m???[22m shipments/__tests__/assignment.test.ts:[2m599:7[22m[39m
+    [90m597| [39m      [35mawait[39m [34mexpect[39m(
+    [90m598| [39m        [34mh[39m(submitPODQuery)(context [35mas[39m any[33m,[39m validPODData)
+    [90m599| [39m      )[33m.[39mrejects[33m.[39m[34mtoThrow[39m([32m"Cannot submit POD for shipment with 
+status 'p[39m???
+    [90m   | [39m      [31m^[39m
+    [90m600| [39m    })[33m;[39m
+    [90m601| [39m  })[33m;[39m
+
+[31m[2m??????????????????????????????????????????????????????????????????[16/27]???[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m shipments/__tests__/queries.test.ts[2m > [22mShipment Queries[2m > 
+[22mgetById[2m > [22mshould retrieve shipment by ID
+[31m[1mAssertionError[22m: expected "spy" to be called with arguments: [ 'ship_pending_001' ][90m
+
+Received: 
+
+[31m[90m
+
+Number of calls: [1m0[22m
+[31m[39m
+[36m [2m???[22m shipments/__tests__/queries.test.ts:[2m55:30[22m[39m
+    [90m 53| [39m
+    [90m 54| [39m      [34mexpect[39m(result)[33m.[39m[34mtoEqual[39m(mockShipment)[33m;[39m
+    [90m 55| [39m      [34mexpect[39m(context[33m.[39mdb[33m.[39m[35mget[39m)[33m.[39m[34mtoHaveBeenCalled
+With[39m(mockShipment[33m.[39m_id)[33m;[39m
+    [90m   | [39m                             [31m^[39m
+    [90m 56| [39m    })[33m;[39m
+    [90m 57| [39m
+
+[31m[2m??????????????????????????????????????????????????????????????????[17/27]???[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m shipments/__tests__/queries.test.ts[2m > [22mShipment Queries[2m > 
+[22mgetById[2m > [22mshould return null for non-existent shipment
+[31m[1mAuthError[22m: Shipment not found[39m
+[36m [2m???[22m Module.requireCompanyShipment lib/auth.ts:[2m452:11[22m[39m
+    [90m450| [39m
+    [90m451| [39m  [35mif[39m ([33m![39mshipment) {
+    [90m452| [39m    [35mthrow[39m [35mnew[39m [33mAuthError[39m(
+    [90m   | [39m          [31m^[39m
+    [90m453| [39m      [32m"Shipment not found"[39m[33m,[39m
+    [90m454| [39m      [32m"UNAUTHORIZED"[39m
+[90m [2m???[22m handler shipments/queries/getById.ts:[2m43:22[22m[39m
+[90m [2m???[22m shipments/__tests__/queries.test.ts:[2m62:22[22m[39m
+
+[31m[2m??????????????????????????????????????????????????????????????????[18/27]???[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m shipments/__tests__/queries.test.ts[2m > [22mShipment Queries[2m > 
+[22mgetById[2m > [22mshould enforce company scoping
+[31m[1mAssertionError[22m: expected "spy" to be called at least once[39m
+[36m [2m???[22m shipments/__tests__/queries.test.ts:[2m79:30[22m[39m
+    [90m 77| [39m      )[33m;[39m
+    [90m 78| [39m
+    [90m 79| [39m      
+[34mexpect[39m(context[33m.[39mdb[33m.[39m[35mget[39m)[33m.[39m[34mtoHaveBeenCalled[39m()[33m;[39m
+    [90m   | [39m                             [31m^[39m
+    [90m 80| [39m    })[33m;[39m
+    [90m 81| [39m  })[33m;[39m
+
+[31m[2m??????????????????????????????????????????????????????????????????[19/27]???[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m shipments/__tests__/queries.test.ts[2m > [22mShipment Queries[2m > 
+[22mgetByDriver[2m > [22mshould allow drivers to get their own shipments
+[31m[1mTypeError[22m: query2.filter is not a function[39m
+[36m [2m???[22m handler shipments/queries/getByDriver.ts:[2m94:21[22m[39m
+    [90m 92| [39m    [90m// Filter by status if specified[39m
+    [90m 93| [39m    [35mif[39m (args[33m.[39mstatus) {
+    [90m 94| [39m      query [33m=[39m query[33m.[39m[34mfilter[39m((q) [33m=>[39m 
+q[33m.[39m[34meq[39m(q[33m.[39m[34mfield[39m([32m"status"[39m)[33m,[39m args[33m.[39mstatus)???
+    [90m   | [39m                    [31m^[39m
+    [90m 95| [39m    }
+    [90m 96| [39m
+[90m [2m???[22m shipments/__tests__/queries.test.ts:[2m124:22[22m[39m
+
+[31m[2m??????????????????????????????????????????????????????????????????[20/27]???[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m shipments/__tests__/queries.test.ts[2m > [22mShipment Queries[2m > 
+[22mlistPending[2m > [22mshould only return pending status shipments
+[31m[1mAssertionError[22m: expected "spy" to be called with arguments: [ 'status', 'pending' ][90m
+
+Received: 
+
+[31m[90m
+
+Number of calls: [1m0[22m
+[31m[39m
+[36m [2m???[22m shipments/__tests__/queries.test.ts:[2m246:35[22m[39m
+    [90m244| [39m
+    [90m245| [39m      [34mexpect[39m(result)[33m.[39m[34mtoEqual[39m([mockShipment])[33m;[39m
+    [90m246| [39m      
+[34mexpect[39m(mockQueryBuilder[33m.[39meq)[33m.[39m[34mtoHaveBeenCalledWith[39m([32m'status'[39m[33m,[39m 
+[32m'pend[39m???
+    [90m   | [39m                                  [31m^[39m
+    [90m247| [39m    })[33m;[39m
+    [90m248| [39m  })[33m;[39m
+
+[31m[2m??????????????????????????????????????????????????????????????????[21/27]???[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m shipments/__tests__/queries.test.ts[2m > [22mShipment Queries[2m > 
+[22mlistByStatus[2m > [22mshould validate driver belongs to company when filtering
+[31m[1mAssertionError[22m: expected [Function] to throw error including 'Driver not found or does not belong t???' 
+but got 'Cannot read properties of undefined (???'[39m
+
+Expected: [32m"Driver not found or does not belong to your company"[39m
+Received: [31m"Cannot read properties of undefined (reading 'withIndex')"[39m
+
+[36m [2m???[22m shipments/__tests__/queries.test.ts:[2m285:7[22m[39m
+    [90m283| [39m      })[33m;[39m
+    [90m284| [39m
+    [90m285| [39m      [35mawait[39m [34mexpect[39m(
+    [90m   | [39m      [31m^[39m
+    [90m286| [39m        [34mh[39m(listByStatusQuery)(
+    [90m287| [39m          context [35mas[39m any[33m,[39m
+
+[31m[2m??????????????????????????????????????????????????????????????????[22/27]???[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m shipments/__tests__/queries.test.ts[2m > [22mShipment Queries[2m > 
+[22mlistByStatus[2m > [22mshould support all status values
+[31m[1mAssertionError[22m: expected "spy" to be called with arguments: [ 'status', 'pending' ][90m
+
+Received: 
+
+[31m[90m
+
+Number of calls: [1m0[22m
+[31m[39m
+[36m [2m???[22m shipments/__tests__/queries.test.ts:[2m340:37[22m[39m
+    [90m338| [39m        )[33m;[39m
+    [90m339| [39m
+    [90m340| [39m        
+[34mexpect[39m(mockQueryBuilder[33m.[39meq)[33m.[39m[34mtoHaveBeenCalledWith[39m([32m'status'[39m[33m,[39m 
+sta???
+    [90m   | [39m                                    [31m^[39m
+    [90m341| [39m      }
+    [90m342| [39m    })[33m;[39m
+
+[31m[2m??????????????????????????????????????????????????????????????????[23/27]???[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m shipments/__tests__/queries.test.ts[2m > [22mShipment Queries[2m > 
+[22mlistByCompany[2m > [22mshould filter by date range when provided
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'gte')[39m
+[36m [2m???[22m shipments/queries/listByCompany.ts:[2m75:20[22m[39m
+    [90m 73| [39m        [35mconst[39m shipment [33m=[39m 
+q[33m.[39m[34mfield[39m([32m"createdAt"[39m)[33m;[39m
+    [90m 74| [39m        [35mif[39m (args[33m.[39mstartDate) {
+    [90m 75| [39m          shipment[33m.[39m[34mgte[39m(args[33m.[39mstartDate)[33m;[39m
+    [90m   | [39m                   [31m^[39m
+    [90m 76| [39m        }
+    [90m 77| [39m        [35mif[39m (args[33m.[39mendDate) {
+[90m [2m???[22m Object.<anonymous> shipments/__tests__/queries.test.ts:[2m388:9[22m[39m
+[90m [2m???[22m handler shipments/queries/listByCompany.ts:[2m72:21[22m[39m
+[90m [2m???[22m shipments/__tests__/queries.test.ts:[2m405:7[22m[39m
+[2m Test Files [22m [1m[31m8 failed[39m[22m[2m | [22m[1m[32m10 passed[39m[22m[90m (18)[39m
+[2m      Tests [22m [1m[31m24 failed[39m[22m[2m | [22m[1m[32m301 passed[39m[22m[90m (325)[39m
+[2m   Start at [22m 16:37:28
+[2m   Duration [22m 3.22s[2m (transform 2.56s, setup 1.37s, collect 3.83s, tests 1.29s, environment 10ms, prepare 5.37s)[22m
+
+
+[31m[2m??????????????????????????????????????????????????????????????????[24/27]???[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m shipments/__tests__/queries.test.ts[2m > [22mShipment Queries[2m > 
+[22mlistByCompany[2m > [22mshould handle combined filters
+[31m[1mTypeError[22m: q.eq is not a function[39m
+[36m [2m???[22m shipments/queries/listByCompany.ts:[2m67:37[22m[39m
+    [90m 65| [39m    [90m// Apply status filter if provided[39m
+    [90m 66| [39m    [35mif[39m (args[33m.[39mstatus) {
+    [90m 67| [39m      query [33m=[39m query[33m.[39m[34mfilter[39m((q) [33m=>[39m 
+q[33m.[39m[34meq[39m(q[33m.[39m[34mfield[39m([32m"status"[39m)[33m,[39m args[33m.[39mstatus)???
+    [90m   | [39m                                    [31m^[39m
+    [90m 68| [39m    }
+    [90m 69| [39m
+[90m [2m???[22m Object.<anonymous> shipments/__tests__/queries.test.ts:[2m477:9[22m[39m
+[90m [2m???[22m handler shipments/queries/listByCompany.ts:[2m67:21[22m[39m
+[90m [2m???[22m shipments/__tests__/queries.test.ts:[2m494:7[22m[39m
+
+[31m[2m??????????????????????????????????????????????????????????????????[25/27]???[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m shipments/__tests__/queries.test.ts[2m > [22mShipment Queries[2m > [22mQuery 
+Performance and Indexing[2m > [22mshould use by_company index with status filter
+[31m[1mAssertionError[22m: expected "spy" to be called with arguments: [ 'companyId', 'comp_test_company' ][90m
+
+Received: 
+
+[31m[90m
+
+Number of calls: [1m0[22m
+[31m[39m
+[36m [2m???[22m shipments/__tests__/queries.test.ts:[2m553:35[22m[39m
+    [90m551| [39m      )[33m;[39m
+    [90m552| [39m
+    [90m553| [39m      [34mexpect[39m(mockQueryBuilder[33m.[39meq)[33m.[39m[34mtoHaveBeenCalledWith[39m([32m
+'companyId'[39m[33m,[39m mo???
+    [90m   | [39m                                  [31m^[39m
+    [90m554| [39m      
+[34mexpect[39m(mockQueryBuilder[33m.[39meq)[33m.[39m[34mtoHaveBeenCalledWith[39m([32m'status'[39m[33m,[39m 
+[32m'pend[39m???
+    [90m555| [39m    })[33m;[39m
+
+[31m[2m??????????????????????????????????????????????????????????????????[26/27]???[22m[39m
+
+[31m[1m[7m FAIL [27m[22m[39m shipments/__tests__/queries.test.ts[2m > [22mShipment Queries[2m > [22mEdge 
+Cases and Error Handling[2m > [22mshould handle null driver ID in getByDriver
+[31m[1mTypeError[22m: Cannot read properties of undefined (reading 'withIndex')[39m
+[36m [2m???[22m handler shipments/queries/getByDriver.ts:[2m84:25[22m[39m
+    [90m 82| [39m    [90m// Build query with indexes[39m
+    [90m 83| [39m    [35mlet[39m query [33m=[39m ctx[33m.[39mdb
+    [90m 84| [39m      [33m.[39m[34mquery[39m([32m"shipments"[39m)
+    [90m   | [39m                        [31m^[39m
+    [90m 85| [39m      [33m.[39m[34mwithIndex[39m([32m"by_company"[39m[33m,[39m (q) [33m=>[39m 
+q[33m.[39m[34meq[39m([32m"companyId"[39m[33m,[39m user[33m.[39mcompanyId???
+    [90m 86| [39m
+[90m [2m???[22m shipments/__tests__/queries.test.ts:[2m598:22[22m[39m
+
+[31m[2m??????????????????????????????????????????????????????????????????[27/27]???[22m[39m
+
+JSON report written to C:/Users/Twisted/Desktop/Nexus-02/convex/test-results/results.json

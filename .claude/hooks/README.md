@@ -15,8 +15,10 @@ A lightweight, Python-based hook system for Claude Code that provides automated 
 
 | Hook | Purpose | Trigger |
 |------|---------|---------|
-| **PostToolUse.py** | Orchestrates sub-hooks for TypeScript and duplicate checking | After any tool execution |
+| **PostToolUse.py** | Orchestrates sub-hooks for TypeScript, ESLint, NEXUS validation, and duplicate checking | After any tool execution |
 | **ts-checker.py** | Runs TypeScript type checking via `tsc --noEmit` | After Write/Edit on .ts/.tsx files |
+| **eslint-checker.py** | Runs ESLint for code quality and style | After Write/Edit on .ts/.tsx/.js/.jsx files |
+| **nexus-validator.py** | Enforces NEXUS Fleet Management coding standards | After Write/Edit on .ts/.tsx/.js/.jsx files |
 | **dedupe-checker.py** | Detects duplicate code patterns in new code | After Write on .ts/.tsx/.js/.jsx files |
 | **SubagentStart.py** | Logs subagent launch events | When a subagent starts |
 | **SubagentStop.py** | Logs subagent completion events | When a subagent stops |
@@ -81,6 +83,69 @@ The `dedupe-checker.py` hook analyzes new code for potential duplicates with exi
       "name_similarity": 0.33,
       "body_similarity": 0.92,
       "suggestion": "Reuse existing getUserById() in src/api/queries.ts instead of creating fetchUser()"
+    }
+  ]
+}
+```
+
+---
+
+## NEXUS Fleet Management Validator
+
+The `nexus-validator.py` hook enforces NEXUS Fleet Management coding standards across all code modifications.
+
+**Features:**
+- Validates against critical NEXUS standards (blocking violations)
+- Checks for contextual patterns (Convex, Genkit, Mobile apps)
+- Returns structured JSON response with violations and warnings
+- Logs results to `~/.claude/logs/nexus-validator.log`
+
+### Critical Violations (Blocking)
+
+| Rule | Code | Description |
+|------|------|-------------|
+| `no-var` | VAR_KEYWORD | Forbidden `var` keyword - must use `const` or `let` |
+| `no-any` | ANY_TYPE | Forbidden `any` type - use explicit types or `unknown` |
+| `no-ts-ignore` | TS_IGNORE | `@ts-ignore` requires justification |
+| `genkit-zod` | GENKIT_ZOD | Genkit flows must have Zod schemas |
+
+### Warnings (Non-Blocking)
+
+| Context | Code | Description |
+|---------|------|-------------|
+| **Convex** | COMPANY_ID | Queries must filter by `companyId` (multi-tenancy) |
+| **Convex** | AUDIT_LOG | Mutations should call `logAudit()` |
+| **Genkit** | GENKIT_LOG | AI calls should log to `ai_workflow_runs` |
+| **Mobile** | INLINE_STYLE | Use NativeWind `className` instead of `style={{}}` |
+| **Mobile** | LUCIDE_IMPORT | Import from `lucide-react-native` when using icons |
+
+**Example Response:**
+```json
+{
+  "success": false,
+  "hook": "nexus-validator",
+  "file_path": "convex/shipments.ts",
+  "has_violations": true,
+  "has_warnings": true,
+  "violation_count": 2,
+  "warning_count": 1,
+  "violations": [
+    {
+      "line": 15,
+      "code": "ANY_TYPE",
+      "message": "Forbidden 'any' type. Use explicit type or 'unknown'."
+    },
+    {
+      "line": 0,
+      "code": "GENKIT_ZOD",
+      "message": "Genkit flow missing Zod schema for input/output validation."
+    }
+  ],
+  "warnings": [
+    {
+      "line": 0,
+      "code": "AUDIT_LOG",
+      "message": "Mutation detected without audit logging call (logAudit)."
     }
   ]
 }
@@ -229,6 +294,11 @@ The `hooks` key in project settings configures hook execution:
 ---
 
 ## Version History
+
+### Version 3.1.0 (January 20, 2026) - NEXUS Validator
+- ✅ Added nexus-validator.py for NEXUS Fleet Management standards
+- ✅ Integrated nexus-validator into PostToolUse.py orchestrator
+- ✅ Added documentation for NEXUS validator rules
 
 ### Version 3.0.0 (January 16, 2026) - Hook System Cleanup
 - ✅ Removed all unused batch and shell script hooks

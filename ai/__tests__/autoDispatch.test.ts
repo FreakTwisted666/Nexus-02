@@ -94,7 +94,10 @@ describe('autoDispatchFlow', () => {
       userId: 'user_test',
     };
 
-    const result = await autoDispatchFlow({ companyId: 'comp_123', maxRecommendations: 1 }, flowContext as any);
+    const result = await autoDispatchFlow(
+      { companyId: 'comp_123', timeWindow: '2 hours', maxRecommendations: 1, optimizationGoals: ['minimize_time'] },
+      flowContext as any
+    );
 
     expect(AutoDispatchOutputSchema.safeParse(result).success).toBe(true);
     expect(result.recommendations).toHaveLength(1);
@@ -154,7 +157,10 @@ describe('autoDispatchFlow', () => {
       userId: 'user_test',
     };
 
-    await autoDispatchFlow({ companyId: 'comp_123', maxRecommendations: 1 }, flowContext as any);
+    await autoDispatchFlow(
+      { companyId: 'comp_123', timeWindow: '2 hours', maxRecommendations: 1, optimizationGoals: ['minimize_time'] },
+      flowContext as any
+    );
 
     expect(runMutation).toHaveBeenCalledWith(
       'ai_workflow_runs:create',
@@ -191,7 +197,10 @@ describe('autoDispatchFlow', () => {
       traceId: 'trace_test',
       userId: 'user_test',
     };
-    const emptyResult = await autoDispatchFlow({ companyId: 'comp_123' }, ctxNoShipments as any);
+    const emptyResult = await autoDispatchFlow(
+      { companyId: 'comp_123', timeWindow: '2 hours', maxRecommendations: 3, optimizationGoals: ['minimize_time'] },
+      ctxNoShipments as any
+    );
     expect(emptyResult.recommendations).toEqual([]);
     expect(ctxNoShipments.runMutation).not.toHaveBeenCalled();
 
@@ -224,9 +233,12 @@ describe('autoDispatchFlow', () => {
       userId: 'user_test',
     };
 
-    await expect(autoDispatchFlow({ companyId: 'comp_123' }, ctxNoDrivers as any)).rejects.toThrow(
-      'No active drivers available for assignment'
-    );
+    await expect(
+      autoDispatchFlow(
+        { companyId: 'comp_123', timeWindow: '2 hours', maxRecommendations: 3, optimizationGoals: ['minimize_time'] },
+        ctxNoDrivers as any
+      )
+    ).rejects.toThrow('No active drivers available for assignment');
     expect(ctxNoDrivers.runMutation).toHaveBeenCalledWith(
       'ai_workflow_runs:create',
       expect.objectContaining({ status: 'error' })

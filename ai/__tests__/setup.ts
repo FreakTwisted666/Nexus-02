@@ -9,6 +9,7 @@
  */
 
 import { beforeAll, afterEach, vi } from 'vitest';
+import { delay, haversineDistance } from '../lib/utils';
 
 const googleGenaiMockState = vi.hoisted(() => ({
   response: { text: 'stubbed response' } as unknown,
@@ -21,6 +22,12 @@ vi.mock('@genkit-ai/google-genai', () => ({
     response: googleGenaiMockState.response,
   })),
 }));
+
+// Extend globalThis for test mocks
+declare global {
+  var MOCK_AI_COST: unknown;
+  var MOCK_TRACE_: Record<string, unknown>;
+}
 
 /**
  * GENKIT CONTEXT MOCKING
@@ -98,8 +105,8 @@ export function mockExternalAPI(service: string, response: any) {
  * Clear external API mocks
  */
 export function clearExternalAPIMocks(): void {
-  const keys = Object.keys(global).filter(key => key.startsWith('MOCK_'));
-  keys.forEach(key => delete global[key]);
+  const keys = Object.keys(globalThis).filter(key => key.startsWith('MOCK_'));
+  keys.forEach(key => delete (globalThis as Record<string, unknown>)[key]);
 }
 
 /**
@@ -124,8 +131,8 @@ export function mockConvexTool(toolName: string, data: any) {
  * Clear Convex tool mocks
  */
 export function clearConvexToolMocks(): void {
-  const keys = Object.keys(global).filter(key => key.startsWith('MOCK_TOOL_'));
-  keys.forEach(key => delete global[key]);
+  const keys = Object.keys(globalThis).filter(key => key.startsWith('MOCK_TOOL_'));
+  keys.forEach(key => delete (globalThis as Record<string, unknown>)[key]);
 }
 
 /**
@@ -157,12 +164,12 @@ export function mockTrace(traceId: string, config: {
 export function verifyTrace(traceId: string, config: {
   expectedSpans: string[];
 }): boolean {
-  const trace = global[`MOCK_TRACE_${traceId}`];
+  const trace = (globalThis as Record<string, unknown>)[`MOCK_TRACE_${traceId}`];
   if (!trace) {
     throw new Error(`Trace ${traceId} not found`);
   }
 
-  const actualSpanNames = trace.spans.map((s: any) => s.name);
+  const actualSpanNames = (trace as { spans: Array<{ name: string }> }).spans.map((s: any) => s.name);
   const missingSpans = config.expectedSpans.filter(
     (span: string) => !actualSpanNames.includes(span)
   );
@@ -295,10 +302,8 @@ afterEach(() => {
  * Re-exports utilities from ai/lib/utils.ts to avoid code duplication
  */
 
-// Import existing utility functions
+// Re-export utility functions for use in tests
 export {
-  delay,
-  haversineDistance,
   isValidCoordinate,
   formatCurrency,
   formatDuration,
@@ -309,6 +314,9 @@ export {
   sanitizeInput,
   truncateForTokens,
 } from '../lib/utils';
+
+// Re-export delay and haversineDistance which are imported at top level
+export { delay, haversineDistance };
 
 /**
  * Wait for async operations to complete
@@ -406,7 +414,7 @@ export function mockAICost(cost: {
  * Get mocked AI cost
  */
 export function getMockedAICost() {
-  return global['MOCK_AI_COST'];
+  return (globalThis as Record<string, unknown>)['MOCK_AI_COST'];
 }
 
 /**

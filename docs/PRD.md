@@ -1,7 +1,10 @@
 # NEXUS Fleet Management - Task PRD
 
 > AI-native, mobile-first fleet management platform for last-mile logistics.
-> This file is managed by Ralphy for autonomous task execution.
+>
+> **Architecture Note:** NEXUS is now a **single mobile application** (`apps/nexus/`) with role-based UI.
+> Users see different screens based on their role (admin/manager → ManagerStack, driver → DriverStack).
+> The legacy `apps/manager` and `apps/driver` directories are retained for reference only.
 
 ## Tasks
 
@@ -37,16 +40,16 @@
 - [ ] [T025] Exception handling integration test - Detection → escalation → resolution flow
 
 ### Sprint 4: E2E & Performance Tests
-- [ ] [T026] Manager app E2E - Dashboard viewing and shipment management
-- [ ] [T027] Driver app E2E - Route navigation and delivery completion
-- [ ] [T028] Cross-app E2E - Manager assigns → Driver completes → Manager verifies
+- [ ] [T026] NEXUS App Manager Role E2E - Dashboard viewing and shipment management
+- [ ] [T027] NEXUS App Driver Role E2E - Route navigation and delivery completion
+- [ ] [T028] Cross-role E2E - Manager assigns → Driver completes → Manager verifies
 - [ ] [T029] AI response time benchmark - Measure auto-dispatch latency (<3s target)
 - [ ] [T030] Load test - Simulate 100 concurrent driver GPS updates
 
 ### Mobile Components (Normal Priority)
-- [ ] Create NavigationMap component - apps/driver/src/components/NavigationMap.tsx for offline-capable map rendering
-- [ ] Create DeliveryCard component - apps/driver/src/components/DeliveryCard.tsx for next stop summary
-- [ ] Create ShipmentCard component - apps/manager/src/components/ShipmentCard.tsx for swipeable shipment items
-- [ ] Create ExceptionCard component - apps/manager/src/components/ExceptionCard.tsx for alert items with severity badges
-- [ ] Create PhotoCapture component - apps/driver/src/components/PhotoCapture.tsx for camera interface
-- [ ] Implement useOfflineQueue hook - apps/manager/src/hooks/useOfflineQueue.ts for offline action queuing
+- [ ] Create NavigationMap component - apps/nexus/src/components/NavigationMap.tsx for offline-capable map rendering
+- [ ] Create DeliveryCard component - apps/nexus/src/components/DeliveryCard.tsx for next stop summary
+- [ ] Create ShipmentCard component - apps/nexus/src/components/ShipmentCard.tsx for swipeable shipment items
+- [ ] Create ExceptionCard component - apps/nexus/src/components/ExceptionCard.tsx for alert items with severity badges
+- [ ] Create PhotoCapture component - apps/nexus/src/components/PhotoCapture.tsx for camera interface
+- [ ] Implement useOfflineQueue hook - apps/nexus/src/hooks/useOfflineQueue.ts for offline action queuing

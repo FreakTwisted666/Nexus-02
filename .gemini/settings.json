@@ -1,5 +1,7 @@
 {
-    "model": "gemini-3.0-pro",
+    "model": {
+        "name": "gemini-2.0-flash"
+    },
     "contextWindow": 1000000,
     "temperature": 0.7,
     "tools": {

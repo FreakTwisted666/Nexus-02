@@ -55,10 +55,9 @@ npm install
 ### 2. Configure Environment
 
 ```bash
-# Copy environment templates
+# Copy environment template
 cp ai/.env.example ai/.env
-cp apps/manager/.env.example apps/manager/.env
-cp apps/driver/.env.example apps/driver/.env
+cp apps/nexus/.env.example apps/nexus/.env
 
 # Edit with your API keys
 ```
@@ -76,14 +75,11 @@ cd ai
 npx tsx rag/initTrafficKnowledge.ts
 ```
 
-### 5. Run Mobile Apps
+### 5. Run Mobile App
 
 ```bash
-# Manager App
-cd apps/manager && npm start
-
-# Driver App
-cd apps/driver && npm start
+# Single app for all users (role-based UI)
+cd apps/nexus && npm start
 ```
 
 ---
@@ -106,26 +102,24 @@ Nexus-02/
 │   └── [modules]/        # Queries & mutations
 │
 ├── apps/
-│   ├── manager/          # Fleet Manager App (5 screens)
+│   ├── nexus/            # Unified NEXUS App (Single app, role-based UI)
 │   │   └── src/
-│   │       ├── screens/  # Dashboard, LiveMap, ExceptionCenter, etc.
-│   │       ├── components/
-│   │       └── hooks/
+│   │       ├── navigation/  # AppNavigator (role-based routing)
+│   │       ├── screens/     # Auth, Manager (8), Driver (4)
+│   │       ├── components/  # Shared UI components
+│   │       └── hooks/       # Shared hooks
 │   │
-│   └── driver/           # Driver App (4 screens/hooks)
-│       └── src/
-│           ├── screens/  # Route, POD Capture
-│           ├── hooks/    # GPS tracking, fraud detection
-│           └── services/
+│   ├── manager/          # Legacy (retained for reference)
+│   └── driver/           # Legacy (retained for reference)
 │
 └── docs/                 # Documentation
 ```
 
 ---
 
-## Features by App
+## Features by Role
 
-### Manager App (Fleet Managers)
+### Manager/Admin Users
 
 | Screen | Features |
 |--------|----------|
@@ -133,16 +127,20 @@ Nexus-02/
 | **Live Map** | Real-time driver pins, route overlays |
 | **Exception Center** | Fraud alerts inbox, severity filtering |
 | **AI Command** | Streaming chat with auto-dispatch, fraud queries |
+| **Shipments** | CRUD shipments, drag-and-drop assignment |
 | **Settings** | AI model selection, cost monitoring, admin tools |
+| **Audit Logs** | Compliance audit trail with CSV export |
 
-### Driver App (Field Drivers)
+### Driver Users
 
-| Screen/Hook | Features |
-|-------------|----------|
-| **Route Screen** | Turn-by-turn navigation, ETA, progress |
+| Screen | Features |
+|--------|----------|
+| **Route** | Turn-by-turn navigation, ETA, progress |
+| **Checklist** | Pre-route vehicle inspection |
+| **History** | Completed deliveries list |
 | **POD Capture** | Photo + signature, geofence validation |
-| **GPS Hook** | Background tracking, 10s updates, offline queue |
-| **Fraud Hook** | VPN detection, mock location alerts |
+| **GPS Tracking** | Background tracking, 10s updates, offline queue |
+| **Fraud Detection** | VPN detection, mock location alerts |
 
 ---
 
@@ -214,10 +212,11 @@ NEXUS uses three AI coding agents for development:
 |-----------|--------|
 | **AI Module** | ✅ Complete (4 flows, 12 tools) |
 | **Convex Backend** | ✅ Complete (10 tables) |
-| **Manager App** | ✅ Complete (5 screens) |
-| **Driver App** | ✅ Complete (4 screens/hooks) |
+| **NEXUS Mobile App** | ✅ Complete (Single app, role-based UI: 8 manager + 4 driver screens) |
 | **Integration** | ✅ Complete |
 | **Documentation** | ✅ Complete |
+
+**Note:** The NEXUS app is now a **single mobile application** with role-based UI. The legacy `apps/manager` and `apps/driver` directories are retained for reference only.
 
 **Total: 36/36 tasks (100%)**
 

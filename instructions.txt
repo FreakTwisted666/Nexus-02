@@ -1,0 +1,1 @@
+Please run the `set_env.bat` file located in C:\Users\Twisted\Desktop\Nexus-02 and restart your terminal. This will set the ANDROID_HOME environment variable and add the necessary paths to your PATH variable. After doing so, try running the previous command again.

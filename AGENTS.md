@@ -80,8 +80,9 @@ flowchart TD
 
 | Directory | Agent | Rationale |
 |-----------|-------|-----------|
-| `apps/manager/` | Gemini CLI | UI-heavy, visual verification |
-| `apps/driver/` | Gemini CLI | UI-heavy, visual verification |
+| `apps/nexus/` | Gemini CLI | UI-heavy, visual verification (single app, role-based UI) |
+| `apps/manager/` | Gemini CLI | Legacy reference (retained, code merged into apps/nexus) |
+| `apps/driver/` | Gemini CLI | Legacy reference (retained, code merged into apps/nexus) |
 | `convex/` | Claude Code | Backend logic, no UI |
 | `ai/` | Claude Code | AI flows, orchestration |
 | `.github/workflows/` | Codex | CI/CD, strict workflows |

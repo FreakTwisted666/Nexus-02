@@ -27,7 +27,8 @@ When using AI coding agents, follow these guidelines:
 
 | Directory | Primary Agent | Notes |
 |-----------|---------------|-------|
-| `apps/manager/`, `apps/driver/` | Gemini CLI | UI-heavy, needs visual verification |
+| `apps/nexus/` | Gemini CLI | Single app, role-based UI, needs visual verification |
+| `apps/manager/`, `apps/driver/` | Gemini CLI | Legacy reference (retained) |
 | `convex/`, `ai/` | Claude Code | Backend/AI logic |
 | `.github/`, `.husky/` | Codex | Infrastructure, strict workflows |
 | `docs/` | Claude Code | Documentation writing |
