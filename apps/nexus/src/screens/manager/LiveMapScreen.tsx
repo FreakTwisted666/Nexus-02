@@ -49,8 +49,8 @@ import {
   Package,
   Route,
 } from 'lucide-react-native';
-import DriverPin, { getStatusColor, isGPSStale } from '../components/DriverPin';
-import RouteOverlay, { RouteOverlayProps } from '../components/RouteOverlay';
+import DriverPin, { getStatusColor, isGPSStale } from '../../components/DriverPin';
+import RouteOverlay, { RouteOverlayProps } from '../../components/RouteOverlay';
 import type { Id } from '../../../../convex/_generated/dataModel';
 import { api } from '../../../../convex/_generated/api';
 import { useCompany } from '../hooks/useCompany';

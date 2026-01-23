@@ -1,0 +1,585 @@
+{
+  "project": "NEXUS App Merge - TDD Workflow",
+  "phase": "GREEN_PHASE",
+  "status": "IN_PROGRESS",
+  "created": "2026-01-21",
+  "description": "Complete TDD workflow for NEXUS app merge - RED phase complete (65+ tests written), now implementing to pass tests",
+  "testCoverageTarget": 80,
+  "tasks": [
+    {
+      "id": "task_001",
+      "title": "Add testID Props to Auth Screens",
+      "assigned_to": "frontend_tdd_subagent",
+      "status": "pending",
+      "priority": "high",
+      "dependencies": [],
+      "tdd_phase": "green",
+      "description": "Add testID props to SignInScreen and SignUpScreen for E2E testing",
+      "screens": [
+        "apps/nexus/src/screens/auth/SignInScreen.tsx",
+        "apps/nexus/src/screens/auth/SignUpScreen.tsx"
+      ],
+      "testIDs": {
+        "SignInScreen": [
+          "email-input",
+          "password-input",
+          "sign-in-button",
+          "sign-up-link"
+        ],
+        "SignUpScreen": [
+          "email-input",
+          "password-input",
+          "confirm-password-input",
+          "sign-up-button",
+          "sign-in-link"
+        ]
+      },
+      "success_criteria": [
+        "All testID props added to interactive elements",
+        "testIDs match E2E test expectations in smoke-test.e2e.ts",
+        "Components render without errors",
+        "No TypeScript type errors"
+      ],
+      "verification": [
+        "Run: npm test -- src/__tests__/unit/ScreenImportVerification.test.ts",
+        "Run: npm test -- e2e/smoke-test.e2e.ts",
+        "Verify no testID-related failures"
+      ]
+    },
+    {
+      "id": "task_002",
+      "title": "Add testID Props to Driver Screens",
+      "assigned_to": "frontend_tdd_subagent",
+      "status": "pending",
+      "priority": "high",
+      "dependencies": ["task_001"],
+      "tdd_phase": "green",
+      "description": "Add testID props to all 4 driver screens for E2E testing",
+      "screens": [
+        "apps/nexus/src/screens/driver/RouteScreen.tsx",
+        "apps/nexus/src/screens/driver/ChecklistScreen.tsx",
+        "apps/nexus/src/screens/driver/HistoryScreen.tsx",
+        "apps/nexus/src/screens/driver/PODCaptureScreen.tsx"
+      ],
+      "testIDs": {
+        "RouteScreen": [
+          "route-header",
+          "delivery-list",
+          "start-route-button",
+          "stop-route-button",
+          "navigation-button"
+        ],
+        "ChecklistScreen": [
+          "checklist-header",
+          "checklist-items",
+          "complete-button",
+          "save-button"
+        ],
+        "HistoryScreen": [
+          "history-list",
+          "history-filter",
+          "refresh-button"
+        ],
+        "PODCaptureScreen": [
+          "pod-photo-button",
+          "pod-signature-canvas",
+          "submit-button",
+          "cancel-button"
+        ]
+      },
+      "success_criteria": [
+        "All testID props added to interactive elements",
+        "testIDs match E2E test expectations",
+        "Components render without errors",
+        "No TypeScript type errors"
+      ],
+      "verification": [
+        "Run: npm test -- src/__tests__/unit/ScreenImportVerification.test.ts",
+        "Run: npm test -- e2e/smoke-test.e2e.ts",
+        "Verify no testID-related failures"
+      ]
+    },
+    {
+      "id": "task_003",
+      "title": "Add testID Props to Manager Screens",
+      "assigned_to": "frontend_tdd_subagent",
+      "status": "pending",
+      "priority": "high",
+      "dependencies": ["task_002"],
+      "tdd_phase": "green",
+      "description": "Add testID props to all 8 manager screens for E2E testing",
+      "screens": [
+        "apps/nexus/src/screens/manager/DashboardScreen.tsx",
+        "apps/nexus/src/screens/manager/LiveMapScreen.tsx",
+        "apps/nexus/src/screens/manager/ExceptionCenterScreen.tsx",
+        "apps/nexus/src/screens/manager/AICommandScreen.tsx",
+        "apps/nexus/src/screens/manager/ShipmentListScreen.tsx",
+        "apps/nexus/src/screens/manager/ShipmentNewScreen.tsx",
+        "apps/nexus/src/screens/manager/SettingsScreen.tsx",
+        "apps/nexus/src/screens/manager/AuditLogViewerScreen.tsx"
+      ],
+      "testIDs": {
+        "DashboardScreen": [
+          "dashboard-stats",
+          "active-routes",
+          "live-map-button",
+          "exception-center-button",
+          "ai-command-button",
+          "shipments-button",
+          "settings-button",
+          "audit-logs-button"
+        ],
+        "LiveMapScreen": [
+          "map-view",
+          "driver-markers",
+          "route-polylines",
+          "refresh-button"
+        ],
+        "ExceptionCenterScreen": [
+          "exception-list",
+          "resolve-button",
+          "filter-button",
+          "assign-driver-button"
+        ],
+        "AICommandScreen": [
+          "ai-input",
+          "send-button",
+          "response-area",
+          "clear-button"
+        ],
+        "ShipmentListScreen": [
+          "shipment-list",
+          "filter-button",
+          "new-shipment-button",
+          "search-input"
+        ],
+        "ShipmentNewScreen": [
+          "customer-input",
+          "destination-input",
+          "package-details-input",
+          "create-button",
+          "cancel-button"
+        ],
+        "SettingsScreen": [
+          "settings-list",
+          "sign-out-button",
+          "profile-section"
+        ],
+        "AuditLogViewerScreen": [
+          "audit-log-list",
+          "filter-button",
+          "export-button",
+          "date-range-picker"
+        ]
+      },
+      "success_criteria": [
+        "All testID props added to interactive elements",
+        "testIDs match E2E test expectations",
+        "Components render without errors",
+        "No TypeScript type errors"
+      ],
+      "verification": [
+        "Run: npm test -- src/__tests__/unit/ScreenImportVerification.test.ts",
+        "Run: npm test -- e2e/smoke-test.e2e.ts",
+        "Verify no testID-related failures"
+      ]
+    },
+    {
+      "id": "task_004",
+      "title": "Add testID Props to Shared Screens",
+      "assigned_to": "frontend_tdd_subagent",
+      "status": "pending",
+      "priority": "high",
+      "dependencies": ["task_003"],
+      "tdd_phase": "green",
+      "description": "Add testID props to LoadingScreen and root app container",
+      "screens": [
+        "apps/nexus/src/screens/shared/LoadingScreen.tsx",
+        "apps/nexus/App.tsx"
+      ],
+      "testIDs": {
+        "LoadingScreen": [
+          "loading-spinner",
+          "loading-text"
+        ],
+        "App": [
+          "root-view"
+        ]
+      },
+      "success_criteria": [
+        "All testID props added to interactive elements",
+        "testIDs match E2E test expectations",
+        "Components render without errors",
+        "No TypeScript type errors"
+      ],
+      "verification": [
+        "Run: npm test -- src/__tests__/unit/ScreenImportVerification.test.ts",
+        "Run: npm test -- e2e/smoke-test.e2e.ts",
+        "Verify no testID-related failures"
+      ]
+    },
+    {
+      "id": "task_005",
+      "title": "Fix Import Errors and Verify All Screens Load",
+      "assigned_to": "frontend_tdd_subagent",
+      "status": "pending",
+      "priority": "high",
+      "dependencies": ["task_004"],
+      "tdd_phase": "green",
+      "description": "Run import verification tests and fix any broken imports or missing dependencies",
+      "test_file": "apps/nexus/src/__tests__/unit/ScreenImportVerification.test.ts",
+      "screens_to_verify": 15,
+      "success_criteria": [
+        "All 15 screens import without errors",
+        "All navigation components import without errors",
+        "No circular dependencies",
+        "No TypeScript type errors",
+        "All hooks export correctly"
+      ],
+      "verification": [
+        "Run: npm test -- src/__tests__/unit/ScreenImportVerification.test.ts",
+        "Expected: All tests pass (green)",
+        "If any fail, fix the import error and re-run"
+      ],
+      "common_fixes": [
+        "Fix relative import paths",
+        "Add missing dependencies to package.json",
+        "Fix TypeScript type errors",
+        "Remove circular dependencies"
+      ]
+    },
+    {
+      "id": "task_006",
+      "title": "Run Unit Tests - GREEN Phase",
+      "assigned_to": "test_specialist",
+      "status": "pending",
+      "priority": "high",
+      "dependencies": ["task_005"],
+      "tdd_phase": "green",
+      "description": "Run all unit tests and document failures. This is the GREEN phase - we expect tests to pass after implementation.",
+      "test_commands": [
+        "cd apps/nexus",
+        "npm test -- src/__tests__/unit/**/*.test.ts"
+      ],
+      "success_criteria": [
+        "All unit tests pass (green)",
+        "No import errors",
+        "No type errors",
+        "Tests complete within timeout"
+      ],
+      "expected_failures": [
+        "None if implementation is correct",
+        "Any failures indicate implementation gaps"
+      ],
+      "documentation": [
+        "Record all test failures",
+        "Categorize by type (import, assertion, timeout)",
+        "List failing tests in priority order"
+      ]
+    },
+    {
+      "id": "task_007",
+      "title": "Run Integration Tests - GREEN Phase",
+      "assigned_to": "test_specialist",
+      "status": "pending",
+      "priority": "high",
+      "dependencies": ["task_006"],
+      "tdd_phase": "green",
+      "description": "Run all integration tests and document failures",
+      "test_commands": [
+        "cd apps/nexus",
+        "npm test -- src/__tests__/integration/**/*.test.tsx"
+      ],
+      "test_file": "apps/nexus/src/__tests__/integration/NavigationIntegration.test.tsx",
+      "success_criteria": [
+        "All integration tests pass (green)",
+        "Navigation renders correctly",
+        "Role-based routing works",
+        "Auth state transitions work"
+      ],
+      "expected_failures": [
+        "Navigation mock configuration issues",
+        "Missing navigation stack setup",
+        "Role-based routing logic errors"
+      ],
+      "documentation": [
+        "Record all test failures",
+        "Categorize by navigation stack (Auth, Manager, Driver)",
+        "List failing tests with error messages"
+      ]
+    },
+    {
+      "id": "task_008",
+      "title": "Fix Test Failures - Unit Tests",
+      "assigned_to": "frontend_tdd_subagent",
+      "status": "pending",
+      "priority": "normal",
+      "dependencies": ["task_007"],
+      "tdd_phase": "green",
+      "description": "Fix all failing unit tests identified in task_006",
+      "failure_categories": [
+        "Import errors: Fix paths and dependencies",
+        "Type errors: Fix TypeScript types",
+        "Assertion errors: Fix component implementation",
+        "Timeout errors: Fix async operations"
+      ],
+      "success_criteria": [
+        "All unit tests pass",
+        "Zero failures in ScreenImportVerification",
+        "Zero failures in any other unit tests"
+      ],
+      "verification": [
+        "Run: npm test -- src/__tests__/unit/**/*.test.ts",
+        "Expected: 100% pass rate",
+        "Re-run until all tests pass"
+      ],
+      "fix_strategy": [
+        "1. Fix import errors first",
+        "2. Fix type errors second",
+        "3. Fix assertion errors third",
+        "4. Fix timeout errors last"
+      ]
+    },
+    {
+      "id": "task_009",
+      "title": "Fix Test Failures - Integration Tests",
+      "assigned_to": "frontend_tdd_subagent",
+      "status": "pending",
+      "priority": "normal",
+      "dependencies": ["task_008"],
+      "tdd_phase": "green",
+      "description": "Fix all failing integration tests identified in task_007",
+      "test_file": "apps/nexus/src/__tests__/integration/NavigationIntegration.test.tsx",
+      "failure_categories": [
+        "Mock configuration: Fix mocks in setup.ts",
+        "Navigation setup: Fix stack configuration",
+        "Role logic: Fix useUserRole hook",
+        "Auth logic: Fix Clerk integration"
+      ],
+      "success_criteria": [
+        "All integration tests pass",
+        "AuthStack renders SignIn/SignUp",
+        "ManagerStack renders all 8 screens",
+        "DriverStack renders all 4 screens",
+        "Role transitions work correctly"
+      ],
+      "verification": [
+        "Run: npm test -- src/__tests__/integration/NavigationIntegration.test.tsx",
+        "Expected: 100% pass rate",
+        "Re-run until all tests pass"
+      ],
+      "fix_strategy": [
+        "1. Fix mock configurations in setup.ts",
+        "2. Fix navigation stack implementations",
+        "3. Fix role-based routing logic",
+        "4. Fix auth state transitions"
+      ]
+    },
+    {
+      "id": "task_010",
+      "title": "Generate Coverage Report",
+      "assigned_to": "test_specialist",
+      "status": "pending",
+      "priority": "normal",
+      "dependencies": ["task_009"],
+      "tdd_phase": "green",
+      "description": "Generate test coverage report and verify >=80% coverage",
+      "test_commands": [
+        "cd apps/nexus",
+        "npm run test:coverage"
+      ],
+      "coverage_thresholds": {
+        "lines": 80,
+        "functions": 80,
+        "branches": 75,
+        "statements": 80
+      },
+      "success_criteria": [
+        "Coverage >=80% for all metrics",
+        "HTML report generated",
+        "Coverage gaps identified if below threshold"
+      ],
+      "verification": [
+        "Check: coverage/lcov-report/index.html",
+        "Verify: All metrics >=80%",
+        "Document: Any files below threshold"
+      ],
+      "if_below_threshold": [
+        "Identify uncovered code paths",
+        "Create task_011 to add missing tests",
+        "Focus on critical business logic"
+      ]
+    },
+    {
+      "id": "task_011",
+      "title": "Add Tests to Reach 80% Coverage (Conditional)",
+      "assigned_to": "test_specialist",
+      "status": "pending",
+      "priority": "normal",
+      "dependencies": ["task_010"],
+      "tdd_phase": "green",
+      "description": "Add additional tests if coverage is below 80% threshold. Skip this task if coverage is already >=80%.",
+      "condition": "Only if task_010 finds coverage <80%",
+      "success_criteria": [
+        "Final coverage >=80%",
+        "All new tests pass",
+        "No regressions in existing tests"
+      ],
+      "priority_areas": [
+        "Business logic (Convex queries/mutations)",
+        "Navigation routing",
+        "Authentication flow",
+        "GPS tracking",
+        "Offline storage"
+      ],
+      "verification": [
+        "Run: npm run test:coverage",
+        "Verify: All metrics >=80%",
+        "Generate: Final coverage report"
+      ]
+    },
+    {
+      "id": "task_012",
+      "title": "Setup Detox E2E Testing",
+      "assigned_to": "test_specialist",
+      "status": "pending",
+      "priority": "low",
+      "dependencies": ["task_011"],
+      "tdd_phase": "green",
+      "description": "Configure Detox for E2E testing and build test app",
+      "e2e_test_file": "apps/nexus/e2e/smoke-test.e2e.ts",
+      "setup_steps": [
+        "Install Detox CLI: npm install -g detox-cli",
+        "Configure detox.config.js",
+        "Build test app: detox build --configuration android.emu.debug",
+        "Verify device/emulator is running"
+      ],
+      "success_criteria": [
+        "Detox configured correctly",
+        "Test app builds successfully",
+        "Can run basic smoke test",
+        "App launches in emulator"
+      ],
+      "verification": [
+        "Run: detox build --configuration android.emu.debug",
+        "Run: detox test --configuration android.emu.debug",
+        "Verify: App launches and tests run"
+      ],
+      "note": "E2E tests are lower priority - focus on unit/integration tests first"
+    },
+    {
+      "id": "task_013",
+      "title": "Run E2E Smoke Tests",
+      "assigned_to": "test_specialist",
+      "status": "pending",
+      "priority": "low",
+      "dependencies": ["task_012"],
+      "tdd_phase": "green",
+      "description": "Run E2E smoke tests to verify app works end-to-end",
+      "test_commands": [
+        "cd apps/nexus",
+        "detox test --configuration android.emu.debug --loglevel verbose"
+      ],
+      "test_scenarios": [
+        "App launches without crashing",
+        "Sign in flow works",
+        "Manager sees Dashboard",
+        "Driver sees Route screen",
+        "Navigation between screens works"
+      ],
+      "success_criteria": [
+        "All 24 E2E tests pass",
+        "App launches successfully",
+        "Auth flow works end-to-end",
+        "Role-based navigation works"
+      ],
+      "verification": [
+        "Run: detox test",
+        "Check: All scenarios pass",
+        "Record: Any failures with screenshots"
+      ]
+    },
+    {
+      "id": "task_014",
+      "title": "Final Verification - All Tests Pass",
+      "assigned_to": "test_specialist",
+      "status": "pending",
+      "priority": "high",
+      "dependencies": ["task_011"],
+      "tdd_phase": "verification",
+      "description": "Final verification that ALL tests pass (unit + integration + E2E)",
+      "test_commands": [
+        "cd apps/nexus",
+        "npm test",  // All unit and integration tests
+        "npm run test:coverage",  // Coverage report
+        "detox test"  // E2E tests (if configured)
+      ],
+      "success_criteria": [
+        "Unit tests: 100% pass",
+        "Integration tests: 100% pass",
+        "E2E tests: 100% pass (or skipped if not configured)",
+        "Coverage: >=80% on all metrics",
+        "Zero console errors",
+        "Zero TypeScript errors"
+      ],
+      "final_checklist": [
+        "All tests pass (green)",
+        "Coverage >=80% verified",
+        "No failing tests",
+        "No skipped tests (unless E2E)",
+        "No console errors",
+        "No TypeScript errors",
+        "All testIDs present",
+        "All screens import correctly"
+      ],
+      "exit_criteria": [
+        "If any test fails: Fix and re-run",
+        "If coverage <80%: Add more tests",
+        "If console errors: Fix and re-run",
+        "Only proceed when ALL checks pass"
+      ]
+    }
+  ],
+  "tdd_workflow": {
+    "phase": "green",
+    "status": "In Progress",
+    "description": "GREEN Phase: Implement code to make tests pass",
+    "steps": [
+      {
+        "step": 1,
+        "name": "RED Phase",
+        "status": "COMPLETE",
+        "description": "Tests written first - 65+ test cases created"
+      },
+      {
+        "step": 2,
+        "name": "GREEN Phase",
+        "status": "IN_PROGRESS",
+        "description": "Implement code to pass tests - tasks 001-014"
+      },
+      {
+        "step": 3,
+        "name": "REFACTOR Phase",
+        "status": "PENDING",
+        "description": "Improve code while keeping tests green"
+      }
+    ]
+  },
+  "test_summary": {
+    "total_tests_written": 65,
+    "unit_tests": 17,
+    "integration_tests": 20,
+    "e2e_tests": 24,
+    "coverage_target": 80,
+    "current_phase": "green"
+  },
+  "next_actions": [
+    "Execute task_001: Add testID props to Auth screens",
+    "Execute task_002: Add testID props to Driver screens",
+    "Execute task_003: Add testID props to Manager screens",
+    "Execute task_004: Add testID props to Shared screens",
+    "Execute task_005: Fix import errors",
+    "Execute task_006: Run unit tests",
+    "Execute task_007: Run integration tests"
+  ]
+}

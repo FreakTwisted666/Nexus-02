@@ -10,6 +10,8 @@
     "prepare": "husky install",
     "lint": "eslint . --ext .ts,.tsx --ignore-pattern \"apps/**\" && cd apps/manager && eslint . --ext .ts,.tsx && cd ../driver && eslint . --ext .ts,.tsx",
     "lint:fix": "eslint . --ext .ts,.tsx --fix --ignore-pattern \"apps/**\" && cd apps/manager && eslint . --ext .ts,.tsx --fix && cd ../driver && eslint . --ext .ts,.tsx --fix",
+    "lint:nexus": "cd apps/nexus && eslint . --ext .ts,.tsx",
+    "lint:nexus:fix": "cd apps/nexus && eslint . --ext .ts,.tsx --fix",
     "format": "prettier --write \"**/*.{ts,tsx,json,md}\"",
     "format:check": "prettier --check \"**/*.{ts,tsx,json,md}\"",
     "type-check": "node scripts/type-check.js",
@@ -20,12 +22,27 @@
     "install:all": "npm install && cd apps/manager && npm install && cd ../driver && npm install",
     "test:ci": "npm run test:coverage && npm run coverage:check",
     "test:changed": "git diff --name-only HEAD~1 | grep -E '\\.(test|spec)\\.(ts|tsx)$' | xargs npm test --",
+    "test:e2e": "playwright test",
+    "test:e2e:ui": "playwright test --ui",
+    "test:e2e:headed": "playwright test --headed",
+    "test:e2e:debug": "playwright test --debug",
+    "test:e2e:chromium": "playwright test --project=chromium",
+    "test:e2e:firefox": "playwright test --project=firefox",
+    "test:e2e:webkit": "playwright test --project=webkit",
+    "test:e2e:mobile": "playwright test --project='Mobile Chrome'",
+    "test:e2e:report": "playwright show-report",
+    "test:e2e:install": "playwright install --with-deps",
     "test:e2e:ios": "detox test --configuration=manager.ios.sim.debug",
     "test:e2e:android": "detox test --configuration=manager.android.emu.debug",
     "test:e2e:driver:ios": "detox test --configuration=driver.ios.sim.debug",
     "test:e2e:driver:android": "detox test --configuration=driver.android.emu.debug",
     "test:coverage": "cd apps/manager && npm run test:coverage && cd ../../apps/driver && npm run test:coverage",
     "coverage:check": "cd apps/manager && npm run coverage:check && cd ../../apps/driver && npm run coverage:check",
+    "start": "cd apps/nexus && npm start",
+    "start:nexus": "cd apps/nexus && npm start",
+    "start:web": "cd apps/nexus && npm run web",
+    "android": "cd apps/nexus && npm run android",
+    "ios": "cd apps/nexus && npm run ios",
     "detox:build:ios": "detox build --configuration=manager.ios.sim.debug",
     "detox:build:android": "detox build --configuration=manager.android.emu.debug",
     "detox:build:driver:ios": "detox build --configuration=driver.ios.sim.debug",
@@ -33,6 +50,8 @@
     "detox:clean": "detox clean --frameworks"
   },
   "devDependencies": {
+    "@firebase-studio/open-sdk": "^0.1.2",
+    "@playwright/test": "^1.49.1",
     "@typescript-eslint/eslint-plugin": "^8.53.0",
     "@typescript-eslint/parser": "^8.53.0",
     "detox": "^20.14.0",
@@ -46,6 +65,7 @@
     "jest-circus": "^29.7.0",
     "jest-environment-node": "^29.7.0",
     "lint-staged": "^15.0.0",
+    "playwright": "^1.49.1",
     "prettier": "^3.8.0"
   },
   "engines": {
@@ -61,5 +81,9 @@
     "*.{test.ts,test.tsx,spec.ts,spec.tsx}": [
       "node scripts/staged-tests.js --run"
     ]
+  },
+  "dependencies": {
+    "react-native-draggable-flatlist": "^4.0.3",
+    "react-native": "0.81.5"
   }
 }
