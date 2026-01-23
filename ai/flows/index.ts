@@ -73,3 +73,18 @@ export type {
   RouteOptimizationOutput,
 } from '../schemas/routeOptimizationSchemas';
 
+// Export shipment form flows
+export {
+  magicFillFlow,
+  magicFillFlowMetadata,
+  shipmentSummaryFlow,
+  shipmentSummaryFlowMetadata,
+} from './shipmentForm';
+
+export type {
+  MagicFillInput,
+  MagicFillOutput,
+  ShipmentSummaryInput,
+  ShipmentSummaryOutput,
+} from './shipmentForm';
+

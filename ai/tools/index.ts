@@ -97,6 +97,9 @@ export type { VehicleType, VehicleStatus, VehicleCapacity } from './vehicleTools
 export type { KnowledgeCategory } from './knowledgeTools';
 export { EMBEDDING_DIMENSION } from './knowledgeTools';
 
+// Export shared types for use in flows
+export type { GenkitToolContext, GenkitFlowContext } from '../types/shared';
+
 // ============================================================================
 // EXTERNAL API TOOLS
 // ============================================================================

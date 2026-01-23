@@ -121,7 +121,7 @@ export const getCostSummary = query({
         remaining: Number(Math.max(0, monthlyBudget - monthlyTotalCost).toFixed(2)),
         percentageUsed: monthlyBudget > 0
           ? Number(((monthlyTotalCost / monthlyBudget) * 100).toFixed(2))
-          : 0,
+          : 0 as number,
       },
       period: {
         monthStart,
@@ -333,7 +333,9 @@ export const getBudgetStatus = query({
       .collect();
 
     const totalSpent = runs.reduce((sum, run) => sum + run.costUSD, 0);
-    const percentageUsed = monthlyBudget > 0 ? (totalSpent / monthlyBudget) * 100 : 0;
+    const percentageUsed: number = monthlyBudget > 0
+      ? (totalSpent / monthlyBudget) * 100
+      : 0;
 
     // Determine alert level
     let alertLevel: "none" | "warning" | "critical" | "exceeded" = "none";

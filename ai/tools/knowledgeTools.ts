@@ -15,21 +15,35 @@
 import { z } from 'zod';
 
 import { ai } from '../genkit.config';
+import type {
+  GenkitToolContext,
+  KnowledgeCategory,
+} from '../types/shared';
 
-/**
- * Knowledge document categories for type safety
- */
-export type KnowledgeCategory =
-  | 'traffic_congestion_hotspots'
-  | 'traffic_alternative_routes'
-  | 'traffic_seasonal_patterns'
-  | 'maintenance_schedules'
-  | 'vehicle_performance_data';
+// Re-export types for backward compatibility
+export type { KnowledgeCategory } from '../types/shared';
 
 /**
  * Vector embedding dimension constant
  */
 export const EMBEDDING_DIMENSION = 768;
+
+/**
+ * Knowledge document data structure
+ */
+export interface KnowledgeData {
+  _id: string;
+  title: string;
+  category: KnowledgeCategory;
+  content?: string;
+  preview?: string;
+  metadata: {
+    source: string;
+    vehicleType?: string;
+    lastUpdated: number;
+  };
+  _score?: number;
+}
 
 /**
  * Tool: Search Knowledge Base
@@ -120,9 +134,9 @@ export const searchKnowledge = ai.defineTool(
       })
     ),
   },
-  async ({ queryEmbedding, category, limit = 5 }, context) => {
+  async ({ queryEmbedding, category, limit = 5 }, context: GenkitToolContext) => {
     // Perform vector similarity search
-    const results = await context.runQuery('knowledge_docs:searchSimilarDocs', {
+    const results = await context.runQuery<KnowledgeData[]>('knowledge_docs:searchSimilarDocs', {
       queryEmbedding,
       category,
       limit,
@@ -203,9 +217,9 @@ export const getKnowledgeByCategory = ai.defineTool(
       })
     ),
   },
-  async ({ category }, context) => {
+  async ({ category }, context: GenkitToolContext) => {
     // Get documents by category
-    const docs = await context.runQuery('knowledge_docs:getDocsByCategory', {
+    const docs = await context.runQuery<KnowledgeData[]>('knowledge_docs:getDocsByCategory', {
       category,
     });
 
@@ -295,9 +309,9 @@ export const getTrafficPatternsForRoute = ai.defineTool(
       })
     ),
   },
-  async ({ locations, queryEmbedding, limit = 10 }, context) => {
+  async ({ locations, queryEmbedding, limit = 10 }, context: GenkitToolContext) => {
     // Get traffic knowledge for route
-    const results = await context.runQuery('knowledge_docs:getTrafficKnowledgeForRoute', {
+    const results = await context.runQuery<KnowledgeData[]>('knowledge_docs:getTrafficKnowledgeForRoute', {
       locations,
       queryEmbedding,
       limit,

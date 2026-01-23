@@ -49,7 +49,17 @@ export const getByUserId = query({
       return company;
     }
 
-    // No relationship found (non-driver users are not modeled in this phase)
+    // Next, try to find the user in the system users table (managers/admins)
+    const user = await ctx.db
+      .query("users")
+      .withIndex("by_clerk_id", (q) => q.eq("clerkUserId", args.userId))
+      .first();
+
+    if (user) {
+      const company = await ctx.db.get(user.companyId);
+      return company;
+    }
+
     return null;
   },
 });

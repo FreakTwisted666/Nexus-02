@@ -50,7 +50,7 @@ describe('convex/lib/auth - shipment scoping helpers', () => {
 
     ctx.runQuery.mockImplementation(async (query: string, args: Record<string, unknown>) => {
       if (query === 'drivers:getByUserId' && typeof args.userId === 'string') {return managerDriver;}
-      if (query === 'users:getProfile') {return { role: 'manager' };}
+      if (query === 'users:getProfile') {return { role: 'manager', companyId: testCompany1._id };}
       if (query === 'shipments:get' && typeof args.id === 'string') {return shipment;}
       return null;
     });
@@ -74,7 +74,7 @@ describe('convex/lib/auth - shipment scoping helpers', () => {
 
     ctx.runQuery.mockImplementation(async (query: string, args: Record<string, unknown>) => {
       if (query === 'drivers:getByUserId' && typeof args.userId === 'string') {return managerDriver;}
-      if (query === 'users:getProfile') {return { role: 'manager' };}
+      if (query === 'users:getProfile') {return { role: 'manager', companyId: testCompany1._id };}
       if (query === 'shipments:get' && typeof args.id === 'string') {return shipment;}
       return null;
     });
@@ -125,7 +125,9 @@ describe('convex/lib/auth - shipment scoping helpers', () => {
       if (query === 'drivers:getByUserId' && typeof args.userId === 'string') {
         return driverRecord({ id: driverId, userId: testDriverUser1.clerkUserId, companyId: testCompany1._id });
       }
-      if (query === 'users:getProfile') {return { role: 'driver' };}
+      if (query === 'users:getProfile') {
+        return { _id: 'user_test', userId: testDriverUser1.clerkUserId, role: 'driver', companyId: testCompany1._id };
+      }
       if (query === 'shipments:get' && typeof args.id === 'string') {
         if (args.id === shipmentAssigned._id) {return shipmentAssigned;}
         if (args.id === shipmentAssignedToOtherDriver._id) {return shipmentAssignedToOtherDriver;}

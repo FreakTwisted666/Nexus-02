@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 
 import { mockConvexContext, createTestDriver } from '../../__tests__/testHelpers';
 import type { Id } from '../../_generated/dataModel';
+import type { MockConvexContext } from '../../__tests__/testHelpers';
 import {
   getUserIdentity,
   requireRole,
@@ -30,7 +31,6 @@ describe('Auth Module', () => {
       const ctx = mockConvexContext({
         auth: {
           getUserIdentity: vi.fn().mockResolvedValue(null),
-          getToken: vi.fn().mockResolvedValue(null),
         },
       });
 
@@ -40,7 +40,7 @@ describe('Auth Module', () => {
   });
 
   describe('requireRole', () => {
-    let ctx: ReturnType<typeof mockConvexContext>;
+    let ctx: MockConvexContext;
     const mockDriver = createTestDriver({
       companyId: 'comp_test_company' as Id<'companies'>,
       userId: 'test_user_id',
@@ -98,7 +98,7 @@ describe('Auth Module', () => {
   });
 
   describe('canAccessDriverData', () => {
-    let ctx: ReturnType<typeof mockConvexContext>;
+    let ctx: MockConvexContext;
     const myDriverId = 'driver_test_driver' as Id<'drivers'>;
     const otherDriverId = 'driver_other_driver' as Id<'drivers'>;
     

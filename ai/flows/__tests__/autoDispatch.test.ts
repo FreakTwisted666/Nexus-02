@@ -65,7 +65,7 @@ describe('Auto-Dispatch Flow', () => {
         companyId: 'comp_abc123',
         timeWindow: '2 hours',
         maxRecommendations: 3,
-        optimizationGoals: ['minimize_time', 'maximize_completion_rate'],
+        optimizationGoals: ['minimize_time', 'maximize_completion_rate'] as Array<'minimize_time' | 'minimize_distance' | 'balance_workload' | 'maximize_completion_rate' | 'prioritize_urgent'>,
       };
 
       const result = AutoDispatchInputSchema.safeParse(validInput);
@@ -163,6 +163,7 @@ describe('Auto-Dispatch Flow', () => {
         companyId: 'comp_abc123',
         timeWindow: '2 hours',
         maxRecommendations: 3,
+        optimizationGoals: ['minimize_time', 'maximize_completion_rate'] as Array<'minimize_time' | 'minimize_distance' | 'balance_workload' | 'maximize_completion_rate' | 'prioritize_urgent'>,
       };
 
       const result = await autoDispatchFlow(input, mockContext as any);
@@ -192,7 +193,9 @@ describe('Auto-Dispatch Flow', () => {
 
       const input = {
         companyId: 'comp_abc123',
+        timeWindow: '2 hours',
         maxRecommendations: 1,
+        optimizationGoals: ['minimize_time', 'maximize_completion_rate'] as Array<'minimize_time' | 'minimize_distance' | 'balance_workload' | 'maximize_completion_rate' | 'prioritize_urgent'>,
       };
 
       const result = await autoDispatchFlow(input, mockContext as any);
@@ -217,7 +220,9 @@ describe('Auto-Dispatch Flow', () => {
 
       const input = {
         companyId: 'comp_abc123',
+        timeWindow: '2 hours',
         maxRecommendations: 1,
+        optimizationGoals: ['minimize_time', 'maximize_completion_rate'] as Array<'minimize_time' | 'minimize_distance' | 'balance_workload' | 'maximize_completion_rate' | 'prioritize_urgent'>,
       };
 
       const result = await autoDispatchFlow(input, mockContext as any);
@@ -236,7 +241,9 @@ describe('Auto-Dispatch Flow', () => {
 
       const input = {
         companyId: 'comp_abc123',
+        timeWindow: '2 hours',
         maxRecommendations: 2,
+        optimizationGoals: ['minimize_time', 'maximize_completion_rate'] as Array<'minimize_time' | 'minimize_distance' | 'balance_workload' | 'maximize_completion_rate' | 'prioritize_urgent'>,
       };
 
       const result = await autoDispatchFlow(input, mockContext as any);
@@ -253,7 +260,9 @@ describe('Auto-Dispatch Flow', () => {
 
       const input = {
         companyId: 'comp_abc123',
+        timeWindow: '2 hours',
         maxRecommendations: 1,
+        optimizationGoals: ['minimize_time', 'maximize_completion_rate'] as Array<'minimize_time' | 'minimize_distance' | 'balance_workload' | 'maximize_completion_rate' | 'prioritize_urgent'>,
       };
 
       const result = await autoDispatchFlow(input, mockContext as any);
@@ -287,7 +296,9 @@ describe('Auto-Dispatch Flow', () => {
 
       const input = {
         companyId: 'comp_abc123',
+        timeWindow: '2 hours',
         maxRecommendations: 3,
+        optimizationGoals: ['minimize_time', 'maximize_completion_rate'] as Array<'minimize_time' | 'minimize_distance' | 'balance_workload' | 'maximize_completion_rate' | 'prioritize_urgent'>,
       };
 
       const result = await autoDispatchFlow(input, mockContext as any);
@@ -313,7 +324,9 @@ describe('Auto-Dispatch Flow', () => {
 
       const input = {
         companyId: 'comp_abc123',
+        timeWindow: '2 hours',
         maxRecommendations: 1,
+        optimizationGoals: ['minimize_time', 'maximize_completion_rate'] as Array<'minimize_time' | 'minimize_distance' | 'balance_workload' | 'maximize_completion_rate' | 'prioritize_urgent'>,
       };
 
       await autoDispatchFlow(input, mockContext as any);
@@ -339,7 +352,9 @@ describe('Auto-Dispatch Flow', () => {
 
       const input = {
         companyId: 'comp_abc123',
+        timeWindow: '2 hours',
         maxRecommendations: 1,
+        optimizationGoals: ['minimize_time', 'maximize_completion_rate'] as Array<'minimize_time' | 'minimize_distance' | 'balance_workload' | 'maximize_completion_rate' | 'prioritize_urgent'>,
       };
 
       await autoDispatchFlow(input, mockContext as any);
@@ -365,7 +380,9 @@ describe('Auto-Dispatch Flow', () => {
 
       const input = {
         companyId: 'comp_abc123',
+        timeWindow: '2 hours',
         maxRecommendations: 1,
+        optimizationGoals: ['minimize_time', 'maximize_completion_rate'] as Array<'minimize_time' | 'minimize_distance' | 'balance_workload' | 'maximize_completion_rate' | 'prioritize_urgent'>,
       };
 
       await autoDispatchFlow(input, mockContext as any);
@@ -391,7 +408,9 @@ describe('Auto-Dispatch Flow', () => {
 
       const input = {
         companyId: 'comp_abc123',
+        timeWindow: '2 hours',
         maxRecommendations: 1,
+        optimizationGoals: ['minimize_time', 'maximize_completion_rate'] as Array<'minimize_time' | 'minimize_distance' | 'balance_workload' | 'maximize_completion_rate' | 'prioritize_urgent'>,
       };
 
       await autoDispatchFlow(input, mockContext as any);
@@ -416,7 +435,9 @@ describe('Auto-Dispatch Flow', () => {
 
       const input = {
         companyId: 'comp_abc123',
+        timeWindow: '2 hours',
         maxRecommendations: 1,
+        optimizationGoals: ['minimize_time', 'maximize_completion_rate'] as Array<'minimize_time' | 'minimize_distance' | 'balance_workload' | 'maximize_completion_rate' | 'prioritize_urgent'>,
       };
 
       await autoDispatchFlow(input, mockContext as any);
@@ -443,6 +464,9 @@ describe('Auto-Dispatch Flow', () => {
 
       const input = {
         companyId: 'comp_abc123',
+        timeWindow: '2 hours',
+        maxRecommendations: 3,
+        optimizationGoals: ['minimize_time', 'maximize_completion_rate'] as Array<'minimize_time' | 'minimize_distance' | 'balance_workload' | 'maximize_completion_rate' | 'prioritize_urgent'>,
       };
 
       const result = await autoDispatchFlow(input, mockContext as any);
@@ -458,6 +482,9 @@ describe('Auto-Dispatch Flow', () => {
 
       const input = {
         companyId: 'comp_abc123',
+        timeWindow: '2 hours',
+        maxRecommendations: 3,
+        optimizationGoals: ['minimize_time', 'maximize_completion_rate'] as Array<'minimize_time' | 'minimize_distance' | 'balance_workload' | 'maximize_completion_rate' | 'prioritize_urgent'>,
       };
 
       await expect(autoDispatchFlow(input, mockContext as any)).rejects.toThrow(
@@ -472,6 +499,9 @@ describe('Auto-Dispatch Flow', () => {
 
       const input = {
         companyId: 'comp_abc123',
+        timeWindow: '2 hours',
+        maxRecommendations: 3,
+        optimizationGoals: ['minimize_time', 'maximize_completion_rate'] as Array<'minimize_time' | 'minimize_distance' | 'balance_workload' | 'maximize_completion_rate' | 'prioritize_urgent'>,
       };
 
       await expect(autoDispatchFlow(input, mockContext as any)).rejects.toThrow();
@@ -484,6 +514,9 @@ describe('Auto-Dispatch Flow', () => {
 
       const input = {
         companyId: 'comp_abc123',
+        timeWindow: '2 hours',
+        maxRecommendations: 3,
+        optimizationGoals: ['minimize_time', 'maximize_completion_rate'] as Array<'minimize_time' | 'minimize_distance' | 'balance_workload' | 'maximize_completion_rate' | 'prioritize_urgent'>,
       };
 
       try {
@@ -512,7 +545,9 @@ describe('Auto-Dispatch Flow', () => {
 
       const input = {
         companyId: 'comp_abc123',
+        timeWindow: '2 hours',
         maxRecommendations: 1,
+        optimizationGoals: ['minimize_time', 'maximize_completion_rate'] as Array<'minimize_time' | 'minimize_distance' | 'balance_workload' | 'maximize_completion_rate' | 'prioritize_urgent'>,
       };
 
       // Should not throw despite logging failure
@@ -544,6 +579,9 @@ describe('Auto-Dispatch Flow', () => {
 
       const input = {
         companyId: 'comp_abc123',
+        timeWindow: '2 hours',
+        maxRecommendations: 3,
+        optimizationGoals: ['minimize_time', 'maximize_completion_rate'] as Array<'minimize_time' | 'minimize_distance' | 'balance_workload' | 'maximize_completion_rate' | 'prioritize_urgent'>,
       };
 
       // Should handle gracefully without crashing
@@ -566,7 +604,9 @@ describe('Auto-Dispatch Flow', () => {
 
       const input = {
         companyId: 'comp_abc123',
+        timeWindow: '2 hours',
         maxRecommendations: 1,
+        optimizationGoals: ['minimize_time', 'maximize_completion_rate'] as Array<'minimize_time' | 'minimize_distance' | 'balance_workload' | 'maximize_completion_rate' | 'prioritize_urgent'>,
       };
 
       const result = await autoDispatchFlow(input, mockContext as any);
@@ -584,7 +624,9 @@ describe('Auto-Dispatch Flow', () => {
 
       const input = {
         companyId: 'comp_abc123',
+        timeWindow: '2 hours',
         maxRecommendations: 1,
+        optimizationGoals: ['minimize_time', 'maximize_completion_rate'] as Array<'minimize_time' | 'minimize_distance' | 'balance_workload' | 'maximize_completion_rate' | 'prioritize_urgent'>,
       };
 
       const result = await autoDispatchFlow(input, mockContext as any);
@@ -617,9 +659,9 @@ describe('Auto-Dispatch Flow', () => {
     it('should apply rush hour multiplier during rush hours', async () => {
       // Set current hour to 8 AM (morning rush)
       const originalDate = Date;
-      const mockDate = vi.fn();
+      const mockDate = vi.fn(() => new Date(originalDate.now())) as any;
       mockDate.now = vi.fn(() => new Date(originalDate.now()).setHours(8, 0, 0, 0));
-      global.Date = mockDate as any;
+      global.Date = mockDate;
 
       mockContext.runQuery
         .mockResolvedValueOnce([mockShipments[0]])
@@ -629,7 +671,9 @@ describe('Auto-Dispatch Flow', () => {
 
       const input = {
         companyId: 'comp_abc123',
+        timeWindow: '2 hours',
         maxRecommendations: 1,
+        optimizationGoals: ['minimize_time', 'maximize_completion_rate'] as Array<'minimize_time' | 'minimize_distance' | 'balance_workload' | 'maximize_completion_rate' | 'prioritize_urgent'>,
       };
 
       const result = await autoDispatchFlow(input, mockContext as any);
@@ -650,7 +694,9 @@ describe('Auto-Dispatch Flow', () => {
 
       const input = {
         companyId: 'comp_abc123',
+        timeWindow: '2 hours',
         maxRecommendations: 1,
+        optimizationGoals: ['minimize_time', 'maximize_completion_rate'] as Array<'minimize_time' | 'minimize_distance' | 'balance_workload' | 'maximize_completion_rate' | 'prioritize_urgent'>,
       };
 
       const result = await autoDispatchFlow(input, mockContext as any);

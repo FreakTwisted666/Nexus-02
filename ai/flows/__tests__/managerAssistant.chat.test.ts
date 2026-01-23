@@ -8,15 +8,10 @@
  * @module ai/flows/__tests__/managerAssistant.chat
  */
 
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { z } from 'zod';
-import {
-  createMockFlowContext,
-  createMockDriver,
-  createMockShipment,
-  testHelpers,
-} from './testUtils';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import * as managerAssistant from '../managerAssistant';
 import { createMockGenkitAi } from '../../__tests__/mocks/genkit';
+import { createMockFlowContext, createMockDriver, createMockShipment } from './testUtils';
 
 // Mock Genkit config before importing the flow
 const mockAi = createMockGenkitAi({
@@ -68,12 +63,12 @@ describe('Manager Assistant Flow - Chat Interface', () => {
         message: 'What about shipments?',
         conversationHistory: [
           {
-            role: 'user',
+            role: 'user' as const,
             content: 'Which drivers are available?',
             timestamp: Date.now() - 60000,
           },
           {
-            role: 'assistant',
+            role: 'assistant' as const,
             content: 'You have 2 drivers available right now.',
             timestamp: Date.now() - 55000,
           },

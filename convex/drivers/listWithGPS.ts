@@ -26,7 +26,6 @@ interface DriverWithGPS {
   name: string;
   phone: string;
   status: "active" | "on_route" | "en_route_to_pickup" | "delayed" | "offline" | "idle";
-  vehicleType: string;
   currentLocation?: {
     lat: number;
     lng: number;
@@ -37,7 +36,7 @@ interface DriverWithGPS {
     isMockLocation?: boolean;
     isVPNDetected?: boolean;
   };
-  performance: {
+  performanceMetrics: {
     completionRate: number;
     avgDeliveryTime: number;
     fraudIncidents: number;
@@ -88,7 +87,7 @@ export default query({
     // Filter by status if specified
     if (args.status) {
       driversQuery = driversQuery.filter((q) =>
-        q.eq(q.field("status"), args.status)
+        q.eq(q.field("status"), args.status as string)
       );
     }
 
@@ -113,26 +112,32 @@ export default query({
           return null;
         }
 
+        // Safely access performance metrics with defaults
+        const metrics = driver.performanceMetrics ?? {
+          completionRate: 0,
+          avgDeliveryTime: 0,
+          fraudIncidents: 0,
+        };
+
         return {
           _id: driver._id,
           name: driver.name,
           phone: driver.phone,
-          status: driver.status,
-          vehicleType: driver.vehicleType,
+          status: driver.status as "active" | "on_route" | "en_route_to_pickup" | "delayed" | "offline" | "idle",
           currentLocation: {
-            lat: latestGPS.coordinates.latitude,
-            lng: latestGPS.coordinates.longitude,
+            lat: latestGPS.coordinates.lat,
+            lng: latestGPS.coordinates.lng,
             timestamp: latestGPS.timestamp,
             accuracy: latestGPS.accuracy,
-            speed: latestGPS.speed,
-            heading: latestGPS.heading,
+            speed: latestGPS.speed ?? undefined,
+            heading: latestGPS.heading ?? undefined,
             isMockLocation: latestGPS.isMockLocation,
             isVPNDetected: latestGPS.isVPNDetected,
           },
-          performance: {
-            completionRate: driver.completionRate,
-            avgDeliveryTime: driver.avgDeliveryTime,
-            fraudIncidents: driver.fraudIncidents,
+          performanceMetrics: {
+            completionRate: metrics.completionRate,
+            avgDeliveryTime: metrics.avgDeliveryTime,
+            fraudIncidents: metrics.fraudIncidents,
           },
         };
       })

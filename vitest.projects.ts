@@ -46,6 +46,7 @@ export default [
     test: {
       name: 'convex',
       environment: 'node',
+      globals: true,
       setupFiles: ['./convex/__tests__/setup.ts'],
       include: ['convex/**/__tests__/**/*.{test,spec}.ts'],
       maxThreads: 4,
@@ -196,6 +197,21 @@ export default [
       testTimeout: 30000, // E2E tests can take longer
       setupFiles: ['./apps/manager/src/__tests__/setup.ts', './apps/driver/src/__tests__/setup.ts'],
       environment: 'jsdom',
+    },
+  },
+
+  // ============================================================================
+  // API Route Tests - Node Environment
+  // ============================================================================
+  {
+    test: {
+      name: 'api',
+      environment: 'node',
+      include: ['api/**/__tests__/**/*.{test,spec}.{ts,tsx}'],
+      maxThreads: 4,
+      minThreads: 1,
+      isolate: true,
+      testTimeout: 10000,
     },
   },
 ];

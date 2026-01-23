@@ -15,24 +15,30 @@
 import { z } from 'zod';
 
 import { ai } from '../genkit.config';
+import type {
+  GenkitToolContext,
+  VehicleType,
+  VehicleStatus,
+  VehicleCapacity,
+} from '../types/shared';
+
+// Re-export types for backward compatibility
+export type { VehicleType, VehicleStatus, VehicleCapacity } from '../types/shared';
 
 /**
- * Vehicle type values for type safety
+ * Vehicle data structure
  */
-export type VehicleType = 'motorcycle' | 'truck' | 'van' | 'bicycle';
-
-/**
- * Vehicle status values for type safety
- */
-export type VehicleStatus = 'available' | 'in_use' | 'maintenance' | 'out_of_service';
-
-/**
- * Vehicle capacity specification
- */
-export interface VehicleCapacity {
-  weight: number; // Maximum weight in kg
-  volume: number; // Maximum volume in cubic meters
-  parcels: number; // Maximum number of parcels
+export interface VehicleData {
+  _id: string;
+  companyId: string;
+  plateNumber: string;
+  type: VehicleType;
+  capacity: VehicleCapacity;
+  status: VehicleStatus;
+  mileage: number;
+  lastServiceDate?: number;
+  nextServiceDue?: number;
+  assignedDriverId?: string;
 }
 
 /**
@@ -113,9 +119,9 @@ export const getVehicleById = ai.defineTool(
       nextServiceDue: z.number(),
     }).nullable(),
   },
-  async ({ vehicleId }, context) => {
+  async ({ vehicleId }, context: GenkitToolContext) => {
     // Query the vehicle by ID
-    const vehicle = await context.runQuery('vehicles:get', {
+    const vehicle = await context.runQuery<VehicleData | null>('vehicles:get', {
       id: vehicleId,
     });
 

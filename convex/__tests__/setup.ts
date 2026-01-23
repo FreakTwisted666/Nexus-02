@@ -1,3 +1,5 @@
+/// <reference path="./global.d.ts" />
+
 /**
  * NEXUS Fleet Management - Convex Test Setup
  *

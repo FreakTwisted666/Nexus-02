@@ -6,11 +6,18 @@ vi.mock('@genkit-ai/core', async (importOriginal) => {
   return actual;
 });
 
+// Extend the ai mock with runTool
+type MockedAi = {
+  defineFlow: ReturnType<typeof vi.fn>;
+  runTool: ReturnType<typeof vi.fn>;
+  [key: string]: unknown;
+};
+
 vi.mock('../../genkit.config', () => ({
   ai: {
     defineFlow: vi.fn((_: unknown, handler: unknown) => handler),
     runTool: vi.fn(),
-  },
+  } as MockedAi,
 }));
 
 vi.mock('../../rag/trafficPatterns', () => ({
@@ -18,6 +25,7 @@ vi.mock('../../rag/trafficPatterns', () => ({
 }));
 
 import { ai } from '../../genkit.config';
+const mockedAi = ai as unknown as MockedAi;
 import { executeWithCostTracking } from '../../monitoring/costTracking';
 import { getTrafficPatterns } from '../../rag/trafficPatterns';
 import { routeOptimizationFlow } from '../routeOptimization';
@@ -30,7 +38,7 @@ describe('AI Integration (T030-T033)', () => {
   it('runs routeOptimizationFlow inside cost tracking wrapper', async () => {
     const startTime = Date.now();
 
-    (ai.runTool as unknown as ReturnType<typeof vi.fn>)
+    mockedAi.runTool
       .mockResolvedValueOnce([
         { id: 'ship_1', lat: 14.55, lng: 121.02, priority: 'urgent' },
         { id: 'ship_2', lat: 14.58, lng: 121.00, priority: 'medium' },
@@ -82,7 +90,7 @@ describe('AI Integration (T030-T033)', () => {
   it('logs an error run when routeOptimizationFlow throws', async () => {
     const startTime = Date.now();
 
-    (ai.runTool as unknown as ReturnType<typeof vi.fn>)
+    mockedAi.runTool
       .mockResolvedValueOnce([{ id: 'ship_1', lat: 14.55, lng: 121.02, priority: 'high' }])
       .mockResolvedValueOnce({ currentLocation: null });
 

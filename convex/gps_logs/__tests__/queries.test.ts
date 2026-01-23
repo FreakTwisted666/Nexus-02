@@ -9,10 +9,13 @@
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
-import getLatest from '../getLatest';
-import getByTimeRange from '../getByTimeRange';
-import getByDriver from '../getByDriver';
+import getLatestQuery from '../getLatest';
+import getByTimeRangeQuery from '../getByTimeRange';
+import getByDriverQuery from '../getByDriver';
 import getRouteHistory from '../getRouteHistory';
+
+// Helper to access handler from Convex query/mutation default exports
+const h = <T,>(q: { handler: T }): T => q.handler;
 
 import type { Doc } from '../../_generated/dataModel';
 import {
@@ -41,7 +44,11 @@ function createQueryChain<T>(results: T[]) {
     withIndex: vi.fn((_indexName: string, cb: (q: QueryBuilder) => unknown) => {
       cb(builder);
       return {
-        take: vi.fn().mockResolvedValue(results),
+        take: vi.fn((limit?: number) => {
+          // Respect the limit parameter, defaulting to returning all results
+          const limitedResults = limit !== undefined ? results.slice(0, limit) : results;
+          return Promise.resolve(limitedResults);
+        }),
       };
     }),
   };
@@ -50,7 +57,7 @@ function createQueryChain<T>(results: T[]) {
 // ===== TESTS =====
 
 describe('GPS Queries - getLatest', () => {
-  let mockCtx: ReturnType<typeof mockConvexContext>;
+  let mockCtx: MockConvexContext;
   let driverProfile: Doc<'drivers'>;
 
   beforeEach(() => {
@@ -67,8 +74,8 @@ describe('GPS Queries - getLatest', () => {
 
   describe('Authentication & Authorization', () => {
     it('should require driver, manager, or admin role', async () => {
-      const queryDef = getLatest as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const queryDef = getLatestQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.auth.getUserIdentity = vi.fn().mockResolvedValue(null);
@@ -81,8 +88,8 @@ describe('GPS Queries - getLatest', () => {
     });
 
     it('should allow drivers to get their own latest GPS', async () => {
-      const queryDef = getLatest as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const queryDef = getLatestQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       const latestLog = createTestGPSLog(driverProfile._id);
@@ -100,8 +107,8 @@ describe('GPS Queries - getLatest', () => {
         _id: 'driver_other' as const,
       });
 
-      const queryDef = getLatest as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const queryDef = getLatestQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       await expect(
@@ -127,8 +134,8 @@ describe('GPS Queries - getLatest', () => {
         }),
       });
 
-      const queryDef = getLatest as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const queryDef = getLatestQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       const latestLog = createTestGPSLog(driverProfile._id);
@@ -158,8 +165,8 @@ describe('GPS Queries - getLatest', () => {
         }),
       });
 
-      const queryDef = getLatest as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const queryDef = getLatestQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       managerCtx.db.get.mockResolvedValue(driverProfile);
@@ -174,8 +181,8 @@ describe('GPS Queries - getLatest', () => {
 
   describe('Query Results', () => {
     it('should return the most recent GPS log', async () => {
-      const queryDef = getLatest as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const queryDef = getLatestQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       const latestLog = createTestGPSLog(driverProfile._id, {
@@ -195,8 +202,8 @@ describe('GPS Queries - getLatest', () => {
     });
 
     it('should return null when no GPS logs exist', async () => {
-      const queryDef = getLatest as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const queryDef = getLatestQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.query.mockReturnValue(createQueryChain([]));
@@ -209,8 +216,8 @@ describe('GPS Queries - getLatest', () => {
     });
 
     it('should query with descending order by timestamp', async () => {
-      const queryDef = getLatest as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const queryDef = getLatestQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       const latestLog = createTestGPSLog(driverProfile._id);
@@ -227,7 +234,7 @@ describe('GPS Queries - getLatest', () => {
 });
 
 describe('GPS Queries - getByTimeRange', () => {
-  let mockCtx: ReturnType<typeof mockConvexContext>;
+  let mockCtx: MockConvexContext;
   let driverProfile: Doc<'drivers'>;
 
   beforeEach(() => {
@@ -244,8 +251,8 @@ describe('GPS Queries - getByTimeRange', () => {
 
   describe('Input Validation', () => {
     it('should require startTime < endTime', async () => {
-      const queryDef = getByTimeRange as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const queryDef = getByTimeRangeQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       const now = Date.now();
@@ -260,8 +267,8 @@ describe('GPS Queries - getByTimeRange', () => {
     });
 
     it('should reject time range exceeding 30 days', async () => {
-      const queryDef = getByTimeRange as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const queryDef = getByTimeRangeQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       const now = Date.now();
@@ -276,8 +283,8 @@ describe('GPS Queries - getByTimeRange', () => {
     });
 
     it('should accept valid time range', async () => {
-      const queryDef = getByTimeRange as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const queryDef = getByTimeRangeQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       const now = Date.now();
@@ -295,8 +302,8 @@ describe('GPS Queries - getByTimeRange', () => {
 
   describe('Authentication & Authorization', () => {
     it('should require driver, manager, or admin role', async () => {
-      const queryDef = getByTimeRange as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const queryDef = getByTimeRangeQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.auth.getUserIdentity = vi.fn().mockResolvedValue(null);
@@ -317,8 +324,8 @@ describe('GPS Queries - getByTimeRange', () => {
         _id: 'driver_other' as const,
       });
 
-      const queryDef = getByTimeRange as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const queryDef = getByTimeRangeQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       const now = Date.now();
@@ -335,8 +342,8 @@ describe('GPS Queries - getByTimeRange', () => {
 
   describe('Query Results', () => {
     it('should return GPS logs within time range', async () => {
-      const queryDef = getByTimeRange as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const queryDef = getByTimeRangeQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       const now = Date.now();
@@ -367,8 +374,8 @@ describe('GPS Queries - getByTimeRange', () => {
     });
 
     it('should filter out logs outside time range', async () => {
-      const queryDef = getByTimeRange as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const queryDef = getByTimeRangeQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       const now = Date.now();
@@ -400,8 +407,8 @@ describe('GPS Queries - getByTimeRange', () => {
     });
 
     it('should return empty array when no logs in range', async () => {
-      const queryDef = getByTimeRange as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const queryDef = getByTimeRangeQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       const now = Date.now();
@@ -419,7 +426,7 @@ describe('GPS Queries - getByTimeRange', () => {
 });
 
 describe('GPS Queries - getByDriver', () => {
-  let mockCtx: ReturnType<typeof mockConvexContext>;
+  let mockCtx: MockConvexContext;
   let driverProfile: Doc<'drivers'>;
 
   beforeEach(() => {
@@ -436,8 +443,8 @@ describe('GPS Queries - getByDriver', () => {
 
   describe('Input Validation', () => {
     it('should use default limit of 50 when not specified', async () => {
-      const queryDef = getByDriver as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const queryDef = getByDriverQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.query.mockReturnValue(createQueryChain([]));
@@ -450,8 +457,8 @@ describe('GPS Queries - getByDriver', () => {
     });
 
     it('should reject limit <= 0', async () => {
-      const queryDef = getByDriver as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const queryDef = getByDriverQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       await expect(
@@ -463,8 +470,8 @@ describe('GPS Queries - getByDriver', () => {
     });
 
     it('should reject limit > 1000', async () => {
-      const queryDef = getByDriver as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const queryDef = getByDriverQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       await expect(
@@ -476,8 +483,8 @@ describe('GPS Queries - getByDriver', () => {
     });
 
     it('should accept valid limit values', async () => {
-      const queryDef = getByDriver as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const queryDef = getByDriverQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.query.mockReturnValue(createQueryChain([]));
@@ -493,8 +500,8 @@ describe('GPS Queries - getByDriver', () => {
 
   describe('Authentication & Authorization', () => {
     it('should require driver, manager, or admin role', async () => {
-      const queryDef = getByDriver as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const queryDef = getByDriverQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.auth.getUserIdentity = vi.fn().mockResolvedValue(null);
@@ -511,8 +518,8 @@ describe('GPS Queries - getByDriver', () => {
         _id: 'driver_other' as const,
       });
 
-      const queryDef = getByDriver as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const queryDef = getByDriverQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       await expect(
@@ -525,8 +532,8 @@ describe('GPS Queries - getByDriver', () => {
 
   describe('Query Results', () => {
     it('should return GPS logs ordered by most recent first', async () => {
-      const queryDef = getByDriver as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const queryDef = getByDriverQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       const now = Date.now();
@@ -556,8 +563,8 @@ describe('GPS Queries - getByDriver', () => {
     });
 
     it('should respect custom limit', async () => {
-      const queryDef = getByDriver as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const queryDef = getByDriverQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       const logs = Array.from({ length: 100 }, (_, i) =>
@@ -577,8 +584,8 @@ describe('GPS Queries - getByDriver', () => {
     });
 
     it('should return empty array when no logs exist', async () => {
-      const queryDef = getByDriver as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const queryDef = getByDriverQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.query.mockReturnValue(createQueryChain([]));
@@ -593,7 +600,7 @@ describe('GPS Queries - getByDriver', () => {
 });
 
 describe('GPS Queries - getRouteHistory', () => {
-  let mockCtx: ReturnType<typeof mockConvexContext>;
+  let mockCtx: MockConvexContext;
   let driverProfile: Doc<'drivers'>;
   let route: Doc<'routes'>;
 
@@ -617,7 +624,7 @@ describe('GPS Queries - getRouteHistory', () => {
   describe('Authentication & Authorization', () => {
     it('should require driver, manager, or admin role', async () => {
       const queryDef = getRouteHistory as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.auth.getUserIdentity = vi.fn().mockResolvedValue(null);
@@ -638,7 +645,7 @@ describe('GPS Queries - getRouteHistory', () => {
       });
 
       const queryDef = getRouteHistory as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.get.mockResolvedValueOnce(otherRoute);
@@ -652,7 +659,7 @@ describe('GPS Queries - getRouteHistory', () => {
 
     it('should forbid access to routes from other companies', async () => {
       const queryDef = getRouteHistory as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       const otherRoute = createTestRoute({
@@ -672,7 +679,7 @@ describe('GPS Queries - getRouteHistory', () => {
   describe('Route Verification', () => {
     it('should throw error if route not found', async () => {
       const queryDef = getRouteHistory as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.get.mockResolvedValueOnce(null);
@@ -688,7 +695,7 @@ describe('GPS Queries - getRouteHistory', () => {
   describe('Query Results', () => {
     it('should return GPS logs within route time range', async () => {
       const queryDef = getRouteHistory as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       const now = Date.now();
@@ -726,7 +733,7 @@ describe('GPS Queries - getRouteHistory', () => {
 
     it('should filter out logs outside route time range', async () => {
       const queryDef = getRouteHistory as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       const now = Date.now();
@@ -763,7 +770,7 @@ describe('GPS Queries - getRouteHistory', () => {
 
     it('should use current time if route endTime is undefined', async () => {
       const queryDef = getRouteHistory as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       const now = Date.now();
@@ -786,12 +793,15 @@ describe('GPS Queries - getRouteHistory', () => {
         routeId: activeRoute._id,
       });
 
-      expect(result).toHaveProperty('endTime', now);
+      // Check that endTime is defined (current time approximation)
+      expect(result.endTime).toBeDefined();
+      expect(result.endTime).toBeGreaterThanOrEqual(now);
+      expect(result.endTime).toBeLessThan(now + 100); // Within 100ms tolerance
     });
 
     it('should return empty GPS array when no logs in route time range', async () => {
       const queryDef = getRouteHistory as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       const now = Date.now();
@@ -813,7 +823,7 @@ describe('GPS Queries - getRouteHistory', () => {
 
     it('should return route metadata with GPS logs', async () => {
       const queryDef = getRouteHistory as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       const now = Date.now();
@@ -841,7 +851,7 @@ describe('GPS Queries - getRouteHistory', () => {
 
     it('should query GPS logs in ascending order by timestamp', async () => {
       const queryDef = getRouteHistory as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       const now = Date.now();

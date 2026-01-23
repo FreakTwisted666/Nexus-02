@@ -250,7 +250,9 @@ describe('Predictive Maintenance Flow', () => {
         vehicleId: 'veh_001',
         companyId: 'comp_abc123',
         options: {
+          analysisDepth: 'standard' as const,
           includeCostEstimates: true,
+          includePreventiveActions: true,
         },
       };
 
@@ -285,6 +287,8 @@ describe('Predictive Maintenance Flow', () => {
         vehicleId: 'veh_001',
         companyId: 'comp_abc123',
         options: {
+          analysisDepth: 'standard' as const,
+          includeCostEstimates: true,
           includePreventiveActions: true,
         },
       };
@@ -450,7 +454,7 @@ describe('Predictive Maintenance Flow', () => {
 
       // Should create maintenance reminder for 'week' urgency
       const reminderCalls = mockContext.runMutation.mock.calls.filter(
-        call => call[0] === 'maintenance_reminders:create'
+        (call: unknown[]) => call[0] === 'maintenance_reminders:create'
       );
 
       expect(reminderCalls.length).toBeGreaterThan(0);
@@ -558,6 +562,8 @@ describe('Predictive Maintenance Flow', () => {
           companyId: 'comp_abc123',
           options: {
             analysisDepth: depth,
+            includeCostEstimates: true,
+            includePreventiveActions: true,
           },
         };
 

@@ -28,8 +28,9 @@ import {
   getActiveDrivers,
   getShipmentById,
   getDriverLocation,
-  type DriverPerformanceMetrics,
+  type GenkitToolContext,
 } from '../tools/index.js';
+import type { DriverPerformanceMetrics } from '../types/shared';
 import { calculateCost } from '../monitoring/costTracking.js';
 import { createLogger, type LogMetadata } from '../lib/utils.js';
 
@@ -92,51 +93,6 @@ export interface IntentAnalysisResult {
 export type EntityRecord = Record<string, string | number | undefined | string[]>;
 
 /**
- * GPS coordinates
- */
-export interface Coordinates {
-  lat: number;
-  lng: number;
-}
-
-/**
- * Time window for pickup/delivery
- */
-export interface TimeWindow {
-  start: number;
-  end: number;
-}
-
-/**
- * Package details
- */
-export interface PackageDetails {
-  weight: number;
-  dimensions?: { l: number; w: number; h: number } | undefined;
-  description: string;
-}
-
-/**
- * Pickup or delivery location
- */
-export interface LocationDetails {
-  address: string;
-  coordinates: Coordinates;
-  timeWindow: TimeWindow;
-  instructions?: string | undefined;
-}
-
-/**
- * AI metadata for shipments
- */
-export interface AIMetadata {
-  assignedByAI: boolean;
-  confidenceScore: number;
-  reasoning: string;
-  modelUsed: string;
-}
-
-/**
  * Shipment data from Convex
  */
 export interface ShipmentData {
@@ -144,14 +100,32 @@ export interface ShipmentData {
   status?: string;
   priority: string;
   driverId?: string | undefined;
-  pickup: LocationDetails;
-  delivery: LocationDetails;
-  package: PackageDetails;
+  pickup: {
+    address: string;
+    coordinates: { lat: number; lng: number };
+    timeWindow: { start: number; end: number };
+  };
+  delivery: {
+    address: string;
+    coordinates: { lat: number; lng: number };
+    timeWindow: { start: number; end: number };
+    instructions?: string | undefined;
+  };
+  package: {
+    weight: number;
+    dimensions?: { l: number; w: number; h: number } | undefined;
+    description: string;
+  };
   podId?: string | undefined;
   podSignature?: string | undefined;
   podTimestamp?: number | undefined;
-  podLocation?: Coordinates | undefined;
-  aiMetadata?: AIMetadata | undefined;
+  podLocation?: { lat: number; lng: number } | undefined;
+  aiMetadata?: {
+    assignedByAI: boolean;
+    confidenceScore: number;
+    reasoning: string;
+    modelUsed: string;
+  } | undefined;
   createdAt: number;
   updatedAt: number;
 }
@@ -647,13 +621,19 @@ async function executeToolsForIntent(
   const toolCalls: ToolCall[] = [];
   const data: ToolData = {};
 
+  // Create tool context from flow context
+  const toolContext: GenkitToolContext = {
+    runQuery: flowContext.runQuery,
+    runMutation: flowContext.runMutation,
+  };
+
   try {
     switch (primaryIntent) {
       case 'query_shipments': {
         // Get pending shipments
         const shipments = await getUnassignedShipments(
           { companyId },
-          flowContext
+          toolContext
         );
 
         toolCalls.push({
@@ -668,7 +648,7 @@ async function executeToolsForIntent(
         if (entities.shipmentId) {
           const shipment = await getShipmentById(
             { shipmentId: String(entities.shipmentId) },
-            flowContext
+            toolContext
           );
 
           toolCalls.push({
@@ -687,7 +667,7 @@ async function executeToolsForIntent(
         // Get active drivers
         const drivers = await getActiveDrivers(
           { companyId },
-          flowContext
+          toolContext
         );
 
         toolCalls.push({
@@ -702,7 +682,7 @@ async function executeToolsForIntent(
         if (entities.driverId) {
           const location = await getDriverLocation(
             { driverId: String(entities.driverId) },
-            flowContext
+            toolContext
           );
 
           toolCalls.push({
@@ -720,8 +700,8 @@ async function executeToolsForIntent(
       case 'assign_driver': {
         // Get pending shipments and active drivers for assignment
         const [shipments, drivers] = await Promise.all([
-          getUnassignedShipments({ companyId }, flowContext),
-          getActiveDrivers({ companyId }, flowContext),
+          getUnassignedShipments({ companyId }, toolContext),
+          getActiveDrivers({ companyId }, toolContext),
         ]);
 
         toolCalls.push(

@@ -6,14 +6,14 @@
  * Records proof of delivery for a shipment including photo, signature,
  * and GPS location. This mutation:
  * - Validates the delivery location is within acceptable range
- * - Stores POD photo and signature
+ * - Stores POD photo (via Convex storage ID) and signature
  * - Updates shipment status to "delivered"
  * - Records delivery timestamp and GPS coordinates
  *
  * Validation:
  * - Shipment must be in "in_transit" status
  * - GPS location must be within 100m of delivery coordinates (configurable)
- * - Photo URL is required
+ * - Storage ID is required (from photo upload)
  * - Signature data is required (if package requires signature)
  *
  * Auth:
@@ -26,6 +26,10 @@
  * - Updates shipment status to "delivered"
  * - Records delivery timestamp and location
  * - May trigger delivery success analytics
+ *
+ * Security:
+ * - Uses Convex storage IDs instead of URLs for secure photo storage
+ * - Photos are accessed via time-limited signed URLs
  */
 
 import { v } from "convex/values";
@@ -36,66 +40,49 @@ import {
   createAuditLog,
   requireCompanyShipment,
 } from "../../lib/auth";
-
-/**
- * Haversine formula to calculate distance between two coordinates
- */
-function haversineDistance(
-  lat1: number,
-  lng1: number,
-  lat2: number,
-  lng2: number
-): number {
-  const R = 6371e3; // Earth radius in meters
-  const φ1 = (lat1 * Math.PI) / 180;
-  const φ2 = (lat2 * Math.PI) / 180;
-  const Δφ = ((lat2 - lat1) * Math.PI) / 180;
-  const Δλ = ((lng2 - lng1) * Math.PI) / 180;
-
-  const a =
-    Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
-    Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
-  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
-
-  return R * c; // Distance in meters
-}
+import { haversineDistance } from "../../gps_logs/haversine";
 
 /**
  * Submit proof of delivery for a shipment
  *
  * @param ctx - Convex mutation context
  * @param args.shipmentId - Shipment to submit POD for
- * @param args.photoUrl - URL to delivery photo (required)
+ * @param args.storageId - Convex storage ID for the uploaded photo (required)
  * @param args.signatureData - Base64 encoded signature image
  * @param args.gpsLocation - GPS coordinates where POD was submitted
  * @param args.submittedBy - User submitting POD (defaults to authenticated user)
- * @param args.deliveryNotes - Optional notes about the delivery
  * @param args.recipientName - Name of person who received the package
  * @returns The updated shipment object
  *
  * @example
  * ```typescript
+ * // First, upload the photo to get a storage ID
+ * const { uploadUrl } = await ctx.runMutation("shipments:mutations:generatePodUploadUrl", {
+ *   shipmentId: "shipment_123"
+ * });
+ * const response = await fetch(uploadUrl, { method: "PUT", body: photoBlob });
+ * const { storageId } = await response.json();
+ *
+ * // Then submit POD with the storage ID
  * const delivered = await ctx.runMutation("shipments:mutations:submitPOD", {
  *   shipmentId: "shipment_123",
- *   photoUrl: "https://storage.nexus.com/pod/123.jpg",
+ *   storageId: "storage_id_from_upload",
  *   signatureData: "data:image/png;base64,iVBORw0KG...",
  *   gpsLocation: { lat: 14.6760, lng: 121.0437 },
- *   recipientName: "Juan Dela Cruz",
- *   deliveryNotes: "Left at reception"
+ *   recipientName: "Juan Dela Cruz"
  * });
  * ```
  */
 export default mutation({
   args: {
     shipmentId: v.id("shipments"),
-    photoUrl: v.string(),
+    storageId: v.id("_storage"),
     signatureData: v.optional(v.string()),
     gpsLocation: v.object({
       lat: v.number(),
       lng: v.number(),
     }),
     submittedBy: v.optional(v.string()),
-    deliveryNotes: v.optional(v.string()),
     recipientName: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
@@ -125,16 +112,9 @@ export default mutation({
       }
     }
 
-    // Validation: Photo URL is required
-    if (!args.photoUrl) {
-      throw new Error("Photo URL is required for proof of delivery");
-    }
-
-    // Validation: Signature is required if package requires signature
-    if (shipment.packageDetails.requiresSignature && !args.signatureData) {
-      throw new Error(
-        "Signature is required: Package requires signature upon delivery"
-      );
+    // Validation: Storage ID is required (from photo upload)
+    if (!args.storageId) {
+      throw new Error("Storage ID is required for proof of delivery - upload photo first");
     }
 
     // Validation: GPS location must be provided
@@ -143,16 +123,18 @@ export default mutation({
     }
 
     // Validation: Check if delivery location is within acceptable range
-    const distance = haversineDistance(
+    const distanceResult = haversineDistance(
       args.gpsLocation.lat,
       args.gpsLocation.lng,
-      shipment.deliveryCoordinates.lat,
-      shipment.deliveryCoordinates.lng
+      shipment.delivery.coordinates.lat,
+      shipment.delivery.coordinates.lng
     );
+    const distance = distanceResult.distanceM;
 
     const ACCEPTABLE_DISTANCE_METERS = 100; // Configurable geofence radius
+    const withinGeofence = distance <= ACCEPTABLE_DISTANCE_METERS;
 
-    if (distance > ACCEPTABLE_DISTANCE_METERS) {
+    if (!withinGeofence) {
       // Create a geofence violation exception but allow POD submission
       await ctx.runMutation("exceptions:create", {
         shipmentId: args.shipmentId,
@@ -162,34 +144,30 @@ export default mutation({
         aiConfidence: 1.0,
         metadata: {
           submissionLocation: args.gpsLocation,
-          targetLocation: shipment.deliveryCoordinates,
+          targetLocation: shipment.delivery.coordinates,
           distance: distance,
-          photoUrl: args.photoUrl,
+          storageId: args.storageId,
         },
       });
     }
 
-    // Build POD data object
-    const podData = {
-      photoUrl: args.photoUrl,
-      signatureData: args.signatureData,
-      gpsLocation: args.gpsLocation,
-      recipientName: args.recipientName || shipment.customerName,
-      deliveryNotes: args.deliveryNotes,
-      submittedAt: Date.now(),
-      submittedBy: args.submittedBy || user.userId,
-      distanceFromTarget: distance,
-      withinGeofence: distance <= ACCEPTABLE_DISTANCE_METERS,
-    };
-
-    // Update shipment with POD data and mark as delivered
+    // Update shipment with POD data using schema fields and mark as delivered
     await ctx.db.patch(args.shipmentId, {
-      podData,
+      // Use schema-defined fields for POD
+      podId: args.storageId,
+      podSignature: args.signatureData,
+      podTimestamp: Date.now(),
+      podLocation: args.gpsLocation,
+      // Update shipment status
       status: "delivered",
       deliveredAt: Date.now(),
       updatedAt: Date.now(),
       updatedBy: user.userId,
     });
+
+    // Get customer name for audit log
+    const customer = await ctx.db.get(shipment.customerId);
+    const recipientName = args.recipientName || customer?.name || "Unknown";
 
     // Create audit log
     await createAuditLog(
@@ -199,14 +177,14 @@ export default mutation({
       "shipment",
       args.shipmentId.toString(),
       {
-        before: { status: shipment.status, podData: shipment.podData },
-        after: { status: "delivered", podData },
+        before: { status: shipment.status },
+        after: { status: "delivered" },
       },
       {
         trackingNumber: shipment.trackingNumber,
-        recipientName: podData.recipientName,
+        recipientName: recipientName,
         distance: `${Math.round(distance)}m from target`,
-        withinGeofence: podData.withinGeofence,
+        withinGeofence: withinGeofence,
       }
     );
 

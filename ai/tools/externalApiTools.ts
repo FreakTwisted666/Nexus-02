@@ -12,12 +12,10 @@
  * - Zod schema validation
  */
 
-import type { AxiosError } from 'axios';
-import axios from 'axios';
 import ai from 'genkit';
 import { z } from 'zod';
 
-import { haversineDistance, retryWithBackoff, isValidCoordinate } from '../lib/utils.js';
+import { haversineDistance, retryWithBackoff, isValidCoordinate, delay } from '../lib/utils.js';
 
 // ============================================================================
 // CONFIGURATION
@@ -113,17 +111,81 @@ export const TrafficConditionsOutputSchema = z.object({
 // ============================================================================
 
 /**
- * Creates an axios instance for OpenRouteService API
+ * OpenRouteService API response types
  */
-const openrouteClient = axios.create({
-  baseURL: OPENROUTE_BASE_URL,
-  timeout: REQUEST_TIMEOUT_MS,
-  headers: {
-    'Authorization': `Bearer ${OPENROUTE_API_KEY}`,
-    'Content-Type': 'application/json',
-    'Accept': 'application/json, application/geo+json',
-  },
-});
+
+interface ORSRoute {
+  geometry: number[][];
+  duration: number; // seconds
+  distance: number; // meters
+}
+
+interface ORSResponse {
+  routes: ORSRoute[];
+  error?: string;
+  code?: string;
+}
+
+interface ORSError {
+  error: string;
+  code: string;
+  message: string;
+}
+
+/**
+ * Makes an HTTP request to OpenRouteService API with timeout and error handling
+ */
+async function orsRequest<T>(
+  endpoint: string,
+  body: Record<string, unknown>
+): Promise<T> {
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), REQUEST_TIMEOUT_MS);
+
+  try {
+    const response = await fetch(`${OPENROUTE_BASE_URL}${endpoint}`, {
+      method: 'POST',
+      headers: {
+        'Authorization': OPENROUTE_API_KEY,
+        'Content-Type': 'application/json',
+        'Accept': 'application/json, application/geo+json',
+      },
+      body: JSON.stringify(body),
+      signal: controller.signal,
+    });
+
+    clearTimeout(timeoutId);
+
+    if (!response.ok) {
+      const errorData: ORSError = await response.json().catch(() => ({
+        error: 'Unknown error',
+        code: response.status.toString(),
+        message: response.statusText,
+      }));
+      throw new ORSApiError(errorData.message, response.status, errorData);
+    }
+
+    const data = (await response.json()) as T;
+    return data;
+  } catch (error) {
+    clearTimeout(timeoutId);
+    throw error;
+  }
+}
+
+/**
+ * Custom error class for OpenRouteService API errors
+ */
+class ORSApiError extends Error {
+  constructor(
+    message: string,
+    public statusCode: number,
+    public responseData?: ORSError
+  ) {
+    super(message);
+    this.name = 'ORSApiError';
+  }
+}
 
 /**
  * Rate limiter to prevent hitting API limits
@@ -207,74 +269,82 @@ export const calculateRouteDistance = ai.defineTool(
       // Make API request with retry logic
       const response = await retryWithBackoff(
         async () => {
-          const result = await openrouteClient.post(
-            `/v2/directions/${profile}`,
-            {
-              coordinates: [
-                [origin.lng, origin.lat],
-                [destination.lng, destination.lat],
-              ],
-              radiuses: [10000, 10000], // 10km search radius for snapping to road network
-              instructions: false,
-              steps: false,
-            }
-          );
-          return result;
+          return await orsRequest<ORSResponse>(`/v2/directions/${profile}`, {
+            coordinates: [
+              [origin.lng, origin.lat],
+              [destination.lng, destination.lat],
+            ],
+            radiuses: [10000, 10000], // 10km search radius for snapping to road network
+            instructions: false,
+            steps: false,
+          });
         },
         MAX_RETRIES,
         1000
       );
 
       // Parse response
-      const route = response.data.routes[0];
+      const route = response.routes[0];
       if (!route) {
         throw new Error('No route found between the specified points');
       }
 
-      const distanceKm = route.summary.distance / 1000; // Convert to km
-      const durationMinutes = route.summary.duration / 60; // Convert to minutes
+      const distanceKm = route.distance / 1000; // Convert to km
+      const durationMinutes = route.duration / 60; // Convert to minutes
 
       // Decode geometry (encoded polyline) to array of [lng, lat] pairs
       // OpenRouteService returns decoded geometry directly if requested
       const geometry = route.geometry
-        ? route.geometry.map((coord: number[]) => [coord[0], coord[1]])
+        ? route.geometry.map((coord: number[]) => [coord[0], coord[1]] as [number, number])
         : [];
 
       return {
         success: true,
         distance: Math.round(distanceKm * 100) / 100, // Round to 2 decimals
         duration: Math.round(durationMinutes),
-        geometry: geometry as [number, number][],
+        geometry: geometry,
       };
     } catch (error) {
       console.error('calculateRouteDistance error:', error);
 
       // Handle specific error cases
-      if (axios.isAxiosError(error)) {
-        const axiosError = error as AxiosError;
-
-        if (axiosError.response?.status === 401) {
+      if (error instanceof ORSApiError) {
+        if (error.statusCode === 401) {
           return {
             success: false,
             error: 'Invalid OpenRouteService API key. Please check your credentials.',
           };
         }
 
-        if (axiosError.response?.status === 403) {
+        if (error.statusCode === 403 || error.statusCode === 429) {
           return {
             success: false,
             error: 'API quota exceeded. OpenRouteService free tier: 2,000 requests/day.',
           };
         }
 
-        if (axiosError.response?.status === 404) {
+        if (error.statusCode === 404) {
           return {
             success: false,
             error: 'No route found. Points may be in inaccessible areas (e.g., middle of ocean).',
           };
         }
 
-        if (axiosError.code === 'ECONNABORTED' || axiosError.code === 'ETIMEDOUT') {
+        if (error.statusCode >= 500) {
+          return {
+            success: false,
+            error: 'OpenRouteService server error. Please try again later.',
+          };
+        }
+
+        return {
+          success: false,
+          error: error.responseData?.message || error.message,
+        };
+      }
+
+      if (error instanceof Error) {
+        if (error.name === 'AbortError') {
           return {
             success: false,
             error: 'Request timeout. OpenRouteService may be temporarily unavailable.',
@@ -419,35 +489,31 @@ export const getTrafficConditions = ai.defineTool(
       // Make API request with retry logic
       const response = await retryWithBackoff(
         async () => {
-          const result = await openrouteClient.post(
-            `/v2/directions/${profile}`,
-            {
-              coordinates,
-              radiuses: routeCoordinates.map(() => 10000), // 10km search radius
-              instructions: false,
-              steps: false,
-            }
-          );
-          return result;
+          return await orsRequest<ORSResponse>(`/v2/directions/${profile}`, {
+            coordinates,
+            radiuses: routeCoordinates.map(() => 10000), // 10km search radius
+            instructions: false,
+            steps: false,
+          });
         },
         MAX_RETRIES,
         1000
       );
 
       // Parse response
-      const route = response.data.routes[0];
+      const route = response.routes[0];
       if (!route) {
         throw new Error('No route found for the specified coordinates');
       }
 
-      const baseDuration = route.summary.duration; // seconds with current traffic
+      const baseDuration = route.duration; // seconds with current traffic
       const baseDurationMinutes = Math.round(baseDuration / 60);
 
       // OpenRouteService doesn't provide separate "base" duration without traffic
       // We estimate traffic level based on route properties
       // This is a simplified heuristic
-      const distanceKm = route.summary.distance / 1000;
-      const avgSpeedKmh = (distanceKm / (baseDuration / 3600));
+      const distanceKm = route.distance / 1000;
+      const avgSpeedKmh = distanceKm / (baseDuration / 3600);
 
       // Traffic level classification based on average speed
       // Urban driving in Manila: free flow ~30 km/h, congested ~10 km/h
@@ -484,27 +550,39 @@ export const getTrafficConditions = ai.defineTool(
       console.error('getTrafficConditions error:', error);
 
       // Handle specific error cases
-      if (axios.isAxiosError(error)) {
-        const axiosError = error as AxiosError;
-
-        if (axiosError.response?.status === 401) {
+      if (error instanceof ORSApiError) {
+        if (error.statusCode === 401) {
           return {
             success: false,
             error: 'Invalid OpenRouteService API key. Please check your credentials.',
           };
         }
 
-        if (axiosError.response?.status === 403) {
+        if (error.statusCode === 403 || error.statusCode === 429) {
           return {
             success: false,
             error: 'API quota exceeded. OpenRouteService free tier: 2,000 requests/day.',
           };
         }
 
-        if (axiosError.response?.status === 404) {
+        if (error.statusCode === 404) {
           return {
             success: false,
             error: 'No route found. Coordinates may be in inaccessible areas.',
+          };
+        }
+
+        return {
+          success: false,
+          error: error.responseData?.message || error.message,
+        };
+      }
+
+      if (error instanceof Error) {
+        if (error.name === 'AbortError') {
+          return {
+            success: false,
+            error: 'Request timeout. OpenRouteService may be temporarily unavailable.',
           };
         }
       }

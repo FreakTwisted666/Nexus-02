@@ -129,6 +129,7 @@ export default defineSchema({
     driverId: v.optional(v.id("drivers")),
     status: v.string(),
     priority: v.string(),
+    trackingNumber: v.string(),
 
     pickup: v.object({
       address: v.string(),
@@ -161,12 +162,21 @@ export default defineSchema({
       modelUsed: v.string(),
     })),
 
+    // Operational timestamps and metadata
+    pickedUpAt: v.optional(v.number()),
+    deliveredAt: v.optional(v.number()),
+    failedAt: v.optional(v.number()),
+    failureReason: v.optional(v.string()),
+    statusMetadata: v.optional(v.record(v.string(), v.any())),
+
     createdAt: v.number(),
     updatedAt: v.number(),
+    updatedBy: v.optional(v.string()),
   })
     .index("by_company", ["companyId"])
     .index("by_status", ["companyId", "status"])
-    .index("by_driver", ["driverId", "status"]),
+    .index("by_driver", ["driverId", "status"])
+    .index("by_tracking", ["trackingNumber"]),
 
   /**
    * Routes - Planned delivery routes
@@ -275,19 +285,16 @@ export default defineSchema({
     flowName: v.string(),
 
     /**
-     * AI Workflow Input/Output use v.any() because:
+     * AI Workflow Input/Output use record types instead of bare any because:
      * - Genkit flows accept dynamic input schemas (different flows have different inputs)
      * - AI model outputs are unpredictable and may vary in structure
-     * - Auto-dispatch flow returns recommendations array, fraud detection returns different structure
-     * - Maintaining strict typing here would require a union type of all possible flow I/O
+     * - Using v.record(v.string(), v.any()) ensures we always store valid objects
      *
      * Security: This field is read-only after creation and only populated by server-side AI flows.
      * User input is validated at the flow level using Zod schemas before being stored.
-     *
-     * Alternative: Create separate tables for each flow type (not practical for dynamic AI workflows).
      */
-    input: v.any(),
-    output: v.any(),
+    input: v.record(v.string(), v.any()),
+    output: v.record(v.string(), v.any()),
 
     model: v.string(),
     tokensUsed: v.object({
@@ -400,4 +407,49 @@ export default defineSchema({
       dimensions: 768,
       filterFields: ["companyId", "category"],
     }),
+
+  // ===== PUBLIC TRACKING (Phase 2) =====
+
+  /**
+   * Tracking Tokens - Public tracking tokens for customer-facing API
+   * Maps public tracking tokens to shipments without exposing internal IDs
+   *
+   * Security: Tokens are cryptographically random and non-guessable.
+   * The token serves as a proxy ID, preventing enumeration of shipments.
+   */
+  tracking_tokens: defineTable({
+    shipmentId: v.id("shipments"),
+    token: v.string(), // Public tracking token (e.g., NXS-XXXXXXXXX)
+    companyId: v.id("companies"), // For multi-tenant queries
+    active: v.boolean(), // Can be deactivated without deleting shipment
+    expiresAt: v.optional(v.number()), // Optional expiration for temporary access
+    createdAt: v.number(),
+    lastAccessedAt: v.optional(v.number()), // Track usage for analytics
+  })
+    .index("by_token", ["token"])
+    .index("by_shipment", ["shipmentId"])
+    .index("by_company", ["companyId"]),
+
+  /**
+   * API Keys - B2B partner authentication
+   * Allows external systems to access shipment data with proper authentication
+   *
+   * Security: Keys are hashed using bcrypt. Only the hashed value is stored.
+   * The keyHash is used for validation; plaintext keys are never stored.
+   */
+  api_keys: defineTable({
+    companyId: v.id("companies"),
+    name: v.string(), // Human-readable name (e.g., "Shopify Integration")
+    keyHash: v.string(), // bcrypt hash of the API key
+    keyPrefix: v.string(), // First 8 chars for identification (e.g., "nx_live_...")
+    scopes: v.array(v.string()), // ['read:tracking', 'read:shipments', 'write:shipments']
+    active: v.boolean(),
+    expiresAt: v.optional(v.number()),
+    lastUsedAt: v.optional(v.number()),
+    createdBy: v.string(), // User who created the key
+    createdAt: v.number(),
+  })
+    .index("by_company", ["companyId"])
+    .index("by_hash", ["keyHash"])
+    .index("by_prefix", ["keyPrefix"]),
 });

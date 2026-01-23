@@ -6,11 +6,18 @@ vi.mock('@genkit-ai/core', async (importOriginal) => {
   return actual;
 });
 
+// Extend the ai mock with runTool
+type MockedAi = {
+  defineFlow: ReturnType<typeof vi.fn>;
+  runTool: ReturnType<typeof vi.fn>;
+  [key: string]: unknown;
+};
+
 vi.mock('../../genkit.config', () => ({
   ai: {
     defineFlow: vi.fn((_: unknown, handler: unknown) => handler),
     runTool: vi.fn(),
-  },
+  } as MockedAi,
 }));
 
 vi.mock('../../rag/trafficPatterns', () => ({
@@ -18,6 +25,7 @@ vi.mock('../../rag/trafficPatterns', () => ({
 }));
 
 import { ai } from '../../genkit.config';
+const mockedAi = ai as unknown as MockedAi;
 import { getTrafficPatterns } from '../../rag/trafficPatterns';
 import { routeOptimizationFlow } from '../routeOptimization';
 
@@ -29,7 +37,7 @@ describe('Route Optimization Flow (T026: TSP integration)', () => {
   it('returns empty route when no serviceable shipments exist', async () => {
     const startTime = Date.now();
 
-    (ai.runTool as unknown as ReturnType<typeof vi.fn>).mockResolvedValueOnce([
+    mockedAi.runTool.mockResolvedValueOnce([
       {
         id: 'ship_1',
         lat: 14.55,
@@ -44,7 +52,11 @@ describe('Route Optimization Flow (T026: TSP integration)', () => {
       shipmentIds: ['ship_1'],
       startTime,
       startLocation: { lat: 14.60, lng: 120.98 },
-      constraints: { timeWindow: { start: startTime, end: startTime + 7_200_000 } },
+      constraints: {
+        avoidTolls: false,
+        prioritizeUrgent: false,
+        timeWindow: { start: startTime, end: startTime + 7_200_000 },
+      },
     });
 
     expect(result.optimizedOrder).toEqual([]);
@@ -63,7 +75,7 @@ describe('Route Optimization Flow (T026: TSP integration)', () => {
       { id: 'ship_2', lat: 14.58, lng: 121.00, priority: 'medium' },
     ];
 
-    (ai.runTool as unknown as ReturnType<typeof vi.fn>)
+    mockedAi.runTool
       .mockResolvedValueOnce(shipmentLocations) // getShipmentLocations
       .mockResolvedValueOnce({ currentLocation: { lat: 14.60, lng: 120.98 } }); // getDriverLocation
 
@@ -76,13 +88,17 @@ describe('Route Optimization Flow (T026: TSP integration)', () => {
       driverId: 'driver_1',
       shipmentIds: shipmentLocations.map((s) => s.id),
       startTime,
-      constraints: { maxStops: 10 },
+      constraints: {
+        avoidTolls: false,
+        prioritizeUrgent: false,
+        maxStops: 10,
+      },
     });
 
-    expect(ai.runTool).toHaveBeenCalledWith('getShipmentLocations', {
+    expect(mockedAi.runTool).toHaveBeenCalledWith('getShipmentLocations', {
       shipmentIds: ['ship_1', 'ship_2'],
     });
-    expect(ai.runTool).toHaveBeenCalledWith('getDriverLocation', {
+    expect(mockedAi.runTool).toHaveBeenCalledWith('getDriverLocation', {
       driverId: 'driver_1',
     });
     expect(result.optimizedOrder).toHaveLength(2);
@@ -98,7 +114,7 @@ describe('Route Optimization Flow (T026: TSP integration)', () => {
       { id: 'low', lat: 14.59, lng: 121.01, priority: 'low' },
     ];
 
-    (ai.runTool as unknown as ReturnType<typeof vi.fn>).mockResolvedValueOnce(shipmentLocations);
+    mockedAi.runTool.mockResolvedValueOnce(shipmentLocations);
     (getTrafficPatterns as unknown as ReturnType<typeof vi.fn>).mockResolvedValue({
       congestionLevel: 'light',
     });
@@ -108,7 +124,11 @@ describe('Route Optimization Flow (T026: TSP integration)', () => {
       shipmentIds: shipmentLocations.map((s) => s.id),
       startTime,
       startLocation: { lat: 14.60, lng: 120.98 },
-      constraints: { maxStops: 2 },
+      constraints: {
+        avoidTolls: false,
+        prioritizeUrgent: false,
+        maxStops: 2,
+      },
     });
 
     expect(result.optimizedOrder).toHaveLength(2);

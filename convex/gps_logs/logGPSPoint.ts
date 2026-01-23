@@ -180,10 +180,11 @@ export default mutation({
 
           // Update driver's fraud incidents count
           const currentFraudIncidents =
-            driverProfile.performanceMetrics?.fraudIncidents || 0;
+            driverProfile.performanceMetrics.fraudIncidents || 0;
           await ctx.db.patch(driverId, {
             performanceMetrics: {
-              ...driverProfile.performanceMetrics,
+              completionRate: driverProfile.performanceMetrics.completionRate,
+              avgDeliveryTime: driverProfile.performanceMetrics.avgDeliveryTime,
               fraudIncidents: currentFraudIncidents + 1,
             },
           });

@@ -57,40 +57,33 @@ export default mutation({
   args: {
     id: v.id("shipments"),
     updates: v.object({
-      customerName: v.optional(v.string()),
-      customerPhone: v.optional(v.string()),
-      pickupTimeWindow: v.optional(
-        v.object({
-          start: v.number(),
-          end: v.number(),
-        })
-      ),
-      deliveryTimeWindow: v.optional(
-        v.object({
-          start: v.number(),
-          end: v.number(),
-        })
-      ),
-      packageDetails: v.optional(
-        v.object({
-          weight: v.number(),
-          dimensions: v.object({
-            length: v.number(),
-            width: v.number(),
-            height: v.number(),
-          }),
-          description: v.string(),
-          category: v.optional(v.string()),
-          value: v.optional(v.number()),
-          requiresSignature: v.boolean(),
-          isFragile: v.optional(v.boolean()),
-        })
-      ),
-      priority: v.optional(
-        v.string()
-      ),
-      specialInstructions: v.optional(v.string()),
-      notes: v.optional(v.string()),
+      pickupAddress: v.optional(v.string()),
+      pickupCoordinates: v.optional(v.object({
+        lat: v.number(),
+        lng: v.number(),
+      })),
+      pickupTimeWindow: v.optional(v.object({
+        start: v.number(),
+        end: v.number(),
+      })),
+      deliveryAddress: v.optional(v.string()),
+      deliveryCoordinates: v.optional(v.object({
+        lat: v.number(),
+        lng: v.number(),
+      })),
+      deliveryTimeWindow: v.optional(v.object({
+        start: v.number(),
+        end: v.number(),
+      })),
+      deliveryInstructions: v.optional(v.string()),
+      packageWeight: v.optional(v.number()),
+      packageDimensions: v.optional(v.object({
+        l: v.number(),
+        w: v.number(),
+        h: v.number(),
+      })),
+      packageDescription: v.optional(v.string()),
+      priority: v.optional(v.string()),
     }),
   },
   handler: async (ctx, args) => {
@@ -120,7 +113,7 @@ export default mutation({
     // Validation: Cannot update package details if already picked up
     if (
       (shipment.status === "in_transit" || shipment.status === "assigned") &&
-      args.updates.packageDetails
+      (args.updates.packageWeight || args.updates.packageDimensions || args.updates.packageDescription)
     ) {
       throw new Error(
         "Cannot update package details: Shipment has been assigned or is in transit"
@@ -141,33 +134,67 @@ export default mutation({
 
       // Check delivery is after pickup
       const pickupEnd =
-        args.updates.pickupTimeWindow?.end || shipment.pickupTimeWindow.end;
+        args.updates.pickupTimeWindow?.end || shipment.pickup.timeWindow.end;
       if (args.updates.deliveryTimeWindow.start < pickupEnd) {
         throw new Error("Invalid time windows: Delivery must be after pickup");
       }
     }
 
     // Validation: Package details if being updated
-    if (args.updates.packageDetails) {
-      if (args.updates.packageDetails.weight <= 0) {
-        throw new Error("Invalid package weight: Must be greater than 0");
-      }
+    if (args.updates.packageWeight !== undefined && args.updates.packageWeight <= 0) {
+      throw new Error("Invalid package weight: Must be greater than 0");
+    }
 
+    if (args.updates.packageDimensions) {
       if (
-        args.updates.packageDetails.dimensions.length <= 0 ||
-        args.updates.packageDetails.dimensions.width <= 0 ||
-        args.updates.packageDetails.dimensions.height <= 0
+        args.updates.packageDimensions.l <= 0 ||
+        args.updates.packageDimensions.w <= 0 ||
+        args.updates.packageDimensions.h <= 0
       ) {
         throw new Error("Invalid package dimensions: All values must be positive");
       }
     }
 
     // Build update object with only provided fields
-    const updates = {
-      ...args.updates,
+    const updates: Record<string, unknown> = {
       updatedAt: Date.now(),
       updatedBy: user.userId,
     };
+
+    // Map flat updates to nested schema structure
+    if (args.updates.pickupAddress || args.updates.pickupCoordinates || args.updates.pickupTimeWindow) {
+      updates.pickup = {
+        address: args.updates.pickupAddress ?? shipment.pickup.address,
+        coordinates: args.updates.pickupCoordinates ?? shipment.pickup.coordinates,
+        timeWindow: args.updates.pickupTimeWindow ?? shipment.pickup.timeWindow,
+      };
+    }
+
+    if (args.updates.deliveryAddress || args.updates.deliveryCoordinates ||
+        args.updates.deliveryTimeWindow || args.updates.deliveryInstructions !== undefined) {
+      updates.delivery = {
+        address: args.updates.deliveryAddress ?? shipment.delivery.address,
+        coordinates: args.updates.deliveryCoordinates ?? shipment.delivery.coordinates,
+        timeWindow: args.updates.deliveryTimeWindow ?? shipment.delivery.timeWindow,
+        instructions: args.updates.deliveryInstructions !== undefined
+          ? args.updates.deliveryInstructions
+          : shipment.delivery.instructions,
+      };
+    }
+
+    if (args.updates.packageWeight !== undefined ||
+        args.updates.packageDimensions !== undefined ||
+        args.updates.packageDescription !== undefined) {
+      updates.package = {
+        weight: args.updates.packageWeight ?? shipment.package.weight,
+        dimensions: args.updates.packageDimensions ?? shipment.package.dimensions,
+        description: args.updates.packageDescription ?? shipment.package.description,
+      };
+    }
+
+    if (args.updates.priority !== undefined) {
+      updates.priority = args.updates.priority;
+    }
 
     // Apply updates
     await ctx.db.patch(args.id, updates);
@@ -180,16 +207,8 @@ export default mutation({
       "shipment",
       args.id.toString(),
       {
-        before: {
-          customerName: shipment.customerName,
-          customerPhone: shipment.customerPhone,
-          priority: shipment.priority,
-        },
-        after: {
-          customerName: args.updates.customerName ?? shipment.customerName,
-          customerPhone: args.updates.customerPhone ?? shipment.customerPhone,
-          priority: args.updates.priority ?? shipment.priority,
-        },
+        before: { priority: shipment.priority },
+        after: { priority: args.updates.priority ?? shipment.priority },
       },
       {
         trackingNumber: shipment.trackingNumber,

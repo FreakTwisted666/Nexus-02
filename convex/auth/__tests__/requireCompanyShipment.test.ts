@@ -58,7 +58,7 @@ describe('requireCompanyShipment', () => {
   });
 
   describe('Manager Access', () => {
-    let ctx: ReturnType<typeof mockConvexContext>;
+    let ctx: MockConvexContext;
 
     beforeEach(() => {
       ctx = mockConvexContext();
@@ -119,7 +119,7 @@ describe('requireCompanyShipment', () => {
   });
 
   describe('Driver Access', () => {
-    let ctx: ReturnType<typeof mockConvexContext>;
+    let ctx: MockConvexContext;
 
     beforeEach(() => {
       ctx = mockConvexContext();
@@ -179,7 +179,7 @@ describe('requireCompanyShipment', () => {
   });
 
   describe('Admin Access', () => {
-    let ctx: ReturnType<typeof mockConvexContext>;
+    let ctx: MockConvexContext;
 
     beforeEach(() => {
       ctx = mockConvexContext();

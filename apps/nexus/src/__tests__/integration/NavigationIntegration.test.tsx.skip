@@ -1,0 +1,493 @@
+/**
+ * Navigation Integration Tests
+ *
+ * TDD Approach: Tests written FIRST to verify role-based navigation
+ * works correctly before implementing the feature.
+ *
+ * User Journey: As a user, I want to see the correct screens based on my role,
+ * so that I can access features appropriate to my job function.
+ *
+ * @module __tests__/integration/NavigationIntegration
+ *
+ * Test Cases:
+ * 1. Unauthenticated → AuthStack (SignIn, SignUp)
+ * 2. Authenticated manager → ManagerStack (8 screens)
+ * 3. Authenticated driver → DriverStack (4 screens)
+ * 4. Unknown role → LoadingScreen (fallback)
+ * 5. All screens are accessible via navigation
+ */
+
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { render } from '@testing-library/react-native';
+import { NavigationContainer } from '@react-navigation/native';
+import { AppNavigator } from '../../navigation/AppNavigator';
+import { AuthStack } from '../../navigation/AuthStack';
+import { ManagerStack } from '../../navigation/ManagerStack';
+import { DriverStack } from '../../navigation/DriverStack';
+
+// Mock the hooks
+const mockUseUserRole = vi.fn();
+const mockUseAuth = vi.fn();
+
+vi.mock('../../hooks/useUserRole', () => ({
+  useUserRole: () => mockUseUserRole(),
+}));
+
+vi.mock('@clerk/clerk-expo', () => ({
+  useAuth: () => mockUseAuth(),
+  ClerkProvider: ({ children }: any) => children,
+  SignedIn: ({ children }: any) => children,
+  SignedOut: ({ children }: any) => children,
+}));
+
+vi.mock('convex/react-clerk', () => ({
+  ConvexProviderWithClerk: ({ children }: any) => children,
+}));
+
+/**
+ * AUTH STACK: Unauthenticated Users
+ */
+describe('Navigation Integration: AuthStack', () => {
+  it('should render SignIn and SignUp screens for unauthenticated users', () => {
+    const { getByText } = render(
+      <NavigationContainer>
+        <AuthStack />
+      </NavigationContainer>
+    );
+
+    // Should show sign in screen
+    expect(getByText('Sign In')).toBeTruthy();
+    expect(getByText('Sign Up')).toBeTruthy();
+  });
+
+  it('should have 2 screens in AuthStack', () => {
+    const { getAllByText } = render(
+      <NavigationContainer>
+        <AuthStack />
+      </NavigationContainer>
+    );
+
+    // Verify both screens are present
+    expect(getAllByText('Sign In')).toBeTruthy();
+    expect(getAllByText('Sign Up')).toBeTruthy();
+  });
+});
+
+/**
+ * MANAGER STACK: Manager/Admin Role
+ */
+describe('Navigation Integration: ManagerStack', () => {
+  beforeEach(() => {
+    mockUseUserRole.mockReturnValue({
+      userProfile: {
+        _id: 'user1',
+        clerkUserId: 'clerk1',
+        name: 'Test Manager',
+        email: 'manager@example.com',
+        role: 'manager',
+        companyId: 'company1',
+        createdAt: Date.now(),
+      },
+      role: 'manager',
+      isLoading: false,
+    });
+  });
+
+  it('should render ManagerStack for manager role', () => {
+    const { getByText } = render(
+      <NavigationContainer>
+        <AppNavigator />
+      </NavigationContainer>
+    );
+
+    // Should show dashboard (root of ManagerStack)
+    expect(getByText('Dashboard')).toBeTruthy();
+  });
+
+  it('should have 8 screens in ManagerStack', () => {
+    const { getByText } = render(
+      <NavigationContainer>
+        <ManagerStack />
+      </NavigationContainer>
+    );
+
+    // Verify all manager screens are accessible
+    expect(getByText('Dashboard')).toBeTruthy();
+    expect(getByText('Live Map')).toBeTruthy();
+    expect(getByText('Exception Center')).toBeTruthy();
+    expect(getByText('AI Assistant')).toBeTruthy();
+    expect(getByText('Shipments')).toBeTruthy();
+    expect(getByText('New Shipment')).toBeTruthy();
+    expect(getByText('Settings')).toBeTruthy();
+    expect(getByText('Audit Logs')).toBeTruthy();
+  });
+
+  it('should render ManagerStack for admin role', () => {
+    mockUseUserRole.mockReturnValue({
+      userProfile: {
+        _id: 'user2',
+        clerkUserId: 'clerk2',
+        name: 'Test Admin',
+        email: 'admin@example.com',
+        role: 'admin',
+        companyId: 'company1',
+        createdAt: Date.now(),
+      },
+      role: 'admin',
+      isLoading: false,
+    });
+
+    const { getByText } = render(
+      <NavigationContainer>
+        <AppNavigator />
+      </NavigationContainer>
+    );
+
+    // Admin should also see ManagerStack
+    expect(getByText('Dashboard')).toBeTruthy();
+  });
+});
+
+/**
+ * DRIVER STACK: Driver Role
+ */
+describe('Navigation Integration: DriverStack', () => {
+  beforeEach(() => {
+    mockUseUserRole.mockReturnValue({
+      userProfile: {
+        _id: 'user3',
+        clerkUserId: 'clerk3',
+        name: 'Test Driver',
+        email: 'driver@example.com',
+        role: 'driver',
+        companyId: 'company1',
+        createdAt: Date.now(),
+      },
+      role: 'driver',
+      isLoading: false,
+    });
+  });
+
+  it('should render DriverStack for driver role', () => {
+    const { getByText } = render(
+      <NavigationContainer>
+        <AppNavigator />
+      </NavigationContainer>
+    );
+
+    // Should show route screen (root of DriverStack)
+    expect(getByText('Route')).toBeTruthy();
+  });
+
+  it('should have 4 screens in DriverStack', () => {
+    const { getByText } = render(
+      <NavigationContainer>
+        <DriverStack />
+      </NavigationContainer>
+    );
+
+    // Verify all driver screens are accessible
+    expect(getByText('Route')).toBeTruthy();
+    expect(getByText('Pre-Trip Checklist')).toBeTruthy();
+    expect(getByText('Delivery History')).toBeTruthy();
+    expect(getByText('Proof of Delivery')).toBeTruthy();
+  });
+});
+
+/**
+ * LOADING STATE: Fetching User Profile
+ */
+describe('Navigation Integration: Loading State', () => {
+  it('should render LoadingScreen while fetching user profile', () => {
+    mockUseUserRole.mockReturnValue({
+      userProfile: null,
+      role: null,
+      isLoading: true,
+    });
+
+    const { getByText } = render(
+      <NavigationContainer>
+        <AppNavigator />
+      </NavigationContainer>
+    );
+
+    // Should show loading screen
+    expect(getByText('Loading...')).toBeTruthy();
+  });
+
+  it('should render LoadingScreen when userProfile is undefined', () => {
+    mockUseUserRole.mockReturnValue({
+      userProfile: undefined,
+      role: null,
+      isLoading: true,
+    });
+
+    const { getByText } = render(
+      <NavigationContainer>
+        <AppNavigator />
+      </NavigationContainer>
+    );
+
+    // Should show loading screen
+    expect(getByText('Loading...')).toBeTruthy();
+  });
+});
+
+/**
+ * UNKNOWN ROLE: Fallback Behavior
+ */
+describe('Navigation Integration: Unknown Role', () => {
+  it('should render LoadingScreen for unknown role', () => {
+    mockUseUserRole.mockReturnValue({
+      userProfile: {
+        _id: 'user4',
+        clerkUserId: 'clerk4',
+        name: 'Test User',
+        email: 'user@example.com',
+        role: 'unknown' as any, // Invalid role
+        companyId: 'company1',
+        createdAt: Date.now(),
+      },
+      role: 'unknown' as any,
+      isLoading: false,
+    });
+
+    const { getByText } = render(
+      <NavigationContainer>
+        <AppNavigator />
+      </NavigationContainer>
+    );
+
+    // Should fallback to loading screen (or error screen)
+    expect(getByText('Loading...')).toBeTruthy();
+  });
+
+  it('should render LoadingScreen when role is null but not loading', () => {
+    mockUseUserRole.mockReturnValue({
+      userProfile: {
+        _id: 'user5',
+        clerkUserId: 'clerk5',
+        name: 'Test User',
+        email: 'user@example.com',
+        role: null as any,
+        companyId: 'company1',
+        createdAt: Date.now(),
+      },
+      role: null,
+      isLoading: false,
+    });
+
+    const { getByText } = render(
+      <NavigationContainer>
+        <AppNavigator />
+      </NavigationContainer>
+    );
+
+    // Should show loading screen when role is null
+    expect(getByText('Loading...')).toBeTruthy();
+  });
+});
+
+/**
+ * ERROR HANDLING: Auth Failures
+ */
+describe('Navigation Integration: Error Handling', () => {
+  it('should handle auth errors gracefully', () => {
+    mockUseUserRole.mockReturnValue({
+      userProfile: null,
+      role: null,
+      isLoading: false,
+      error: new Error('Auth failed'),
+    });
+
+    const { getByText } = render(
+      <NavigationContainer>
+        <AppNavigator />
+      </NavigationContainer>
+    );
+
+    // Should show loading screen when no user profile
+    expect(getByText('Loading...')).toBeTruthy();
+  });
+
+  it('should handle missing userId gracefully', () => {
+    mockUseAuth.mockReturnValue({
+      userId: null,
+    });
+
+    mockUseUserRole.mockReturnValue({
+      userProfile: null,
+      role: null,
+      isLoading: false,
+    });
+
+    const { getByText } = render(
+      <NavigationContainer>
+        <AppNavigator />
+      </NavigationContainer>
+    );
+
+    // Should show loading screen when not authenticated
+    expect(getByText('Loading...')).toBeTruthy();
+  });
+});
+
+/**
+ * ROLE TRANSITIONS: User Role Changes
+ */
+describe('Navigation Integration: Role Transitions', () => {
+  it('should transition from AuthStack to ManagerStack after login', () => {
+    // Start with unauthenticated state
+    mockUseUserRole.mockReturnValue({
+      userProfile: null,
+      role: null,
+      isLoading: false,
+    });
+
+    const { getByText, rerender } = render(
+      <NavigationContainer>
+        <AppNavigator />
+      </NavigationContainer>
+    );
+
+    // Should show AuthStack
+    expect(getByText('Sign In')).toBeTruthy();
+
+    // Simulate login - update mock
+    mockUseUserRole.mockReturnValue({
+      userProfile: {
+        _id: 'user1',
+        clerkUserId: 'clerk1',
+        name: 'Test Manager',
+        email: 'manager@example.com',
+        role: 'manager',
+        companyId: 'company1',
+        createdAt: Date.now(),
+      },
+      role: 'manager',
+      isLoading: false,
+    });
+
+    // Rerender with new state
+    rerender(
+      <NavigationContainer>
+        <AppNavigator />
+      </NavigationContainer>
+    );
+
+    // Should now show ManagerStack
+    expect(getByText('Dashboard')).toBeTruthy();
+  });
+
+  it('should transition from AuthStack to DriverStack after login', () => {
+    // Start with unauthenticated state
+    mockUseUserRole.mockReturnValue({
+      userProfile: null,
+      role: null,
+      isLoading: false,
+    });
+
+    const { getByText, rerender } = render(
+      <NavigationContainer>
+        <AppNavigator />
+      </NavigationContainer>
+    );
+
+    // Should show AuthStack
+    expect(getByText('Sign In')).toBeTruthy();
+
+    // Simulate login - update mock
+    mockUseUserRole.mockReturnValue({
+      userProfile: {
+        _id: 'user3',
+        clerkUserId: 'clerk3',
+        name: 'Test Driver',
+        email: 'driver@example.com',
+        role: 'driver',
+        companyId: 'company1',
+        createdAt: Date.now(),
+      },
+      role: 'driver',
+      isLoading: false,
+    });
+
+    // Rerender with new state
+    rerender(
+      <NavigationContainer>
+        <AppNavigator />
+      </NavigationContainer>
+    );
+
+    // Should now show DriverStack
+    expect(getByText('Route')).toBeTruthy();
+  });
+});
+
+/**
+ * SCREEN NAVIGATION: Inter-Screen Navigation
+ */
+describe('Navigation Integration: Screen Navigation', () => {
+  it('should navigate between ManagerStack screens', async () => {
+    mockUseUserRole.mockReturnValue({
+      userProfile: {
+        _id: 'user1',
+        clerkUserId: 'clerk1',
+        name: 'Test Manager',
+        email: 'manager@example.com',
+        role: 'manager',
+        companyId: 'company1',
+        createdAt: Date.now(),
+      },
+      role: 'manager',
+      isLoading: false,
+    });
+
+    const { getByText } = render(
+      <NavigationContainer>
+        <ManagerStack />
+      </NavigationContainer>
+    );
+
+    // Dashboard should be visible (root)
+    expect(getByText('Dashboard')).toBeTruthy();
+
+    // All other screens should be accessible (defined in stack)
+    expect(getByText('Live Map')).toBeTruthy();
+    expect(getByText('Exception Center')).toBeTruthy();
+    expect(getByText('AI Assistant')).toBeTruthy();
+    expect(getByText('Shipments')).toBeTruthy();
+    expect(getByText('New Shipment')).toBeTruthy();
+    expect(getByText('Settings')).toBeTruthy();
+    expect(getByText('Audit Logs')).toBeTruthy();
+  });
+
+  it('should navigate between DriverStack screens', async () => {
+    mockUseUserRole.mockReturnValue({
+      userProfile: {
+        _id: 'user3',
+        clerkUserId: 'clerk3',
+        name: 'Test Driver',
+        email: 'driver@example.com',
+        role: 'driver',
+        companyId: 'company1',
+        createdAt: Date.now(),
+      },
+      role: 'driver',
+      isLoading: false,
+    });
+
+    const { getByText } = render(
+      <NavigationContainer>
+        <DriverStack />
+      </NavigationContainer>
+    );
+
+    // Route should be visible (root)
+    expect(getByText('Route')).toBeTruthy();
+
+    // All other screens should be accessible (defined in stack)
+    expect(getByText('Pre-Trip Checklist')).toBeTruthy();
+    expect(getByText('Delivery History')).toBeTruthy();
+    expect(getByText('Proof of Delivery')).toBeTruthy();
+  });
+});

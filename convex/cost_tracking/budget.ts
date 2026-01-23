@@ -92,7 +92,9 @@ export const checkBudget = query({
 
     const totalSpent = runs.reduce((sum, run) => sum + run.costUSD, 0);
     const remaining = monthlyBudget - totalSpent;
-    const percentageUsed = (totalSpent / monthlyBudget) * 100;
+    const percentageUsed: number = monthlyBudget > 0
+      ? (totalSpent / monthlyBudget) * 100
+      : 0;
 
     // Determine if execution is allowed
     const wouldExceedBudget = totalSpent + args.estimatedCost > monthlyBudget;
@@ -163,7 +165,9 @@ export const checkAndAlertBudget = mutation({
       .collect();
 
     const totalSpent = runs.reduce((sum, run) => sum + run.costUSD, 0);
-    const percentageUsed = (totalSpent / monthlyBudget) * 100;
+    const percentageUsed: number = monthlyBudget > 0
+      ? (totalSpent / monthlyBudget) * 100
+      : 0;
 
     // Check if we need to create alerts
     let alertCreated = false;

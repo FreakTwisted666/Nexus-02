@@ -1,0 +1,10 @@
+/**
+ * NativeWind Global Stylesheet
+ *
+ * Entry point for Tailwind CSS in React Native via NativeWind.
+ * This file is required by NativeWind 4.x for proper CSS processing.
+ */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;

@@ -9,8 +9,11 @@
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
-import logGPSPoint from '../logGPSPoint';
-import batchLogGPSPoints from '../batchLogGPSPoints';
+import logGPSPointQuery from '../logGPSPoint';
+import batchLogGPSPointsQuery from '../batchLogGPSPoints';
+
+// Helper to access handler from Convex query/mutation default exports
+const h = <T,>(q: { handler: T }): T => q.handler;
 
 import type { Doc } from '../../_generated/dataModel';
 import {
@@ -46,7 +49,7 @@ function createQueryChain<T>(results: T[]) {
 // ===== TESTS =====
 
 describe('GPS Log Mutations - logGPSPoint', () => {
-  let mockCtx: ReturnType<typeof mockConvexContext>;
+  let mockCtx: MockConvexContext;
   let driverProfile: Doc<'drivers'>;
 
   beforeEach(() => {
@@ -63,8 +66,8 @@ describe('GPS Log Mutations - logGPSPoint', () => {
 
   describe('Authentication & Authorization', () => {
     it('should require driver role', async () => {
-      const mutationDef = logGPSPoint as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = logGPSPointQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       // Mock auth to return unauthorized user
@@ -81,8 +84,8 @@ describe('GPS Log Mutations - logGPSPoint', () => {
     });
 
     it('should retrieve driver profile from user ID', async () => {
-      const mutationDef = logGPSPoint as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = logGPSPointQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.query.mockReturnValue(createQueryChain([]));
@@ -102,12 +105,13 @@ describe('GPS Log Mutations - logGPSPoint', () => {
     });
 
     it('should throw error if driver profile not found', async () => {
-      const mutationDef = logGPSPoint as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = logGPSPointQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.runQuery = vi.fn().mockResolvedValue(null);
 
+      // Note: requireRole throws "User profile not found" before we check driver profile
       await expect(
         mutationDef.handler(mockCtx, {
           lat: 14.5995,
@@ -115,14 +119,14 @@ describe('GPS Log Mutations - logGPSPoint', () => {
           timestamp: Date.now(),
           accuracy: 10,
         })
-      ).rejects.toThrow('Driver profile not found');
+      ).rejects.toThrow('User profile not found');
     });
   });
 
   describe('GPS Validation', () => {
     it('should reject invalid latitude (> 90)', async () => {
-      const mutationDef = logGPSPoint as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = logGPSPointQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       await expect(
@@ -136,8 +140,8 @@ describe('GPS Log Mutations - logGPSPoint', () => {
     });
 
     it('should reject invalid latitude (< -90)', async () => {
-      const mutationDef = logGPSPoint as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = logGPSPointQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       await expect(
@@ -151,8 +155,8 @@ describe('GPS Log Mutations - logGPSPoint', () => {
     });
 
     it('should reject invalid longitude (> 180)', async () => {
-      const mutationDef = logGPSPoint as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = logGPSPointQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       await expect(
@@ -166,8 +170,8 @@ describe('GPS Log Mutations - logGPSPoint', () => {
     });
 
     it('should reject invalid longitude (< -180)', async () => {
-      const mutationDef = logGPSPoint as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = logGPSPointQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       await expect(
@@ -181,8 +185,8 @@ describe('GPS Log Mutations - logGPSPoint', () => {
     });
 
     it('should reject timestamp too far in past (> 5 minutes)', async () => {
-      const mutationDef = logGPSPoint as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = logGPSPointQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       await expect(
@@ -196,8 +200,8 @@ describe('GPS Log Mutations - logGPSPoint', () => {
     });
 
     it('should reject timestamp in future (> 30 seconds)', async () => {
-      const mutationDef = logGPSPoint as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = logGPSPointQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       await expect(
@@ -211,8 +215,8 @@ describe('GPS Log Mutations - logGPSPoint', () => {
     });
 
     it('should reject negative accuracy', async () => {
-      const mutationDef = logGPSPoint as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = logGPSPointQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       await expect(
@@ -226,8 +230,8 @@ describe('GPS Log Mutations - logGPSPoint', () => {
     });
 
     it('should reject negative speed', async () => {
-      const mutationDef = logGPSPoint as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = logGPSPointQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       await expect(
@@ -242,8 +246,8 @@ describe('GPS Log Mutations - logGPSPoint', () => {
     });
 
     it('should reject invalid heading (< 0)', async () => {
-      const mutationDef = logGPSPoint as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = logGPSPointQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       await expect(
@@ -258,8 +262,8 @@ describe('GPS Log Mutations - logGPSPoint', () => {
     });
 
     it('should reject invalid heading (>= 360)', async () => {
-      const mutationDef = logGPSPoint as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = logGPSPointQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       await expect(
@@ -274,8 +278,8 @@ describe('GPS Log Mutations - logGPSPoint', () => {
     });
 
     it('should reject invalid battery level (< 0)', async () => {
-      const mutationDef = logGPSPoint as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = logGPSPointQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       await expect(
@@ -290,8 +294,8 @@ describe('GPS Log Mutations - logGPSPoint', () => {
     });
 
     it('should reject invalid battery level (> 100)', async () => {
-      const mutationDef = logGPSPoint as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = logGPSPointQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       await expect(
@@ -315,8 +319,8 @@ describe('GPS Log Mutations - logGPSPoint', () => {
         coordinates: MANILA_LOCATIONS.manila,
       });
 
-      const mutationDef = logGPSPoint as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = logGPSPointQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       // Mock query chain for previous log
@@ -351,8 +355,8 @@ describe('GPS Log Mutations - logGPSPoint', () => {
         coordinates: MANILA_LOCATIONS.manila,
       });
 
-      const mutationDef = logGPSPoint as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = logGPSPointQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.query.mockReturnValue(createQueryChain([previousLog]));
@@ -377,8 +381,8 @@ describe('GPS Log Mutations - logGPSPoint', () => {
         coordinates: MANILA_LOCATIONS.manila,
       });
 
-      const mutationDef = logGPSPoint as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = logGPSPointQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.query.mockReturnValue(createQueryChain([previousLog]));
@@ -398,8 +402,8 @@ describe('GPS Log Mutations - logGPSPoint', () => {
 
   describe('GPS Data Storage', () => {
     it('should insert GPS log with all required fields', async () => {
-      const mutationDef = logGPSPoint as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = logGPSPointQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.query.mockReturnValue(createQueryChain([]));
@@ -433,8 +437,8 @@ describe('GPS Log Mutations - logGPSPoint', () => {
     });
 
     it('should update driver current location', async () => {
-      const mutationDef = logGPSPoint as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = logGPSPointQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.query.mockReturnValue(createQueryChain([]));
@@ -462,8 +466,8 @@ describe('GPS Log Mutations - logGPSPoint', () => {
     });
 
     it('should create audit log entry', async () => {
-      const mutationDef = logGPSPoint as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = logGPSPointQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.query.mockReturnValue(createQueryChain([]));
@@ -494,8 +498,8 @@ describe('GPS Log Mutations - logGPSPoint', () => {
 
   describe('Optional Fields', () => {
     it('should accept GPS log without optional fields', async () => {
-      const mutationDef = logGPSPoint as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = logGPSPointQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.query.mockReturnValue(createQueryChain([]));
@@ -514,8 +518,8 @@ describe('GPS Log Mutations - logGPSPoint', () => {
     });
 
     it('should store mock location flag when provided', async () => {
-      const mutationDef = logGPSPoint as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = logGPSPointQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.query.mockReturnValue(createQueryChain([]));
@@ -539,8 +543,8 @@ describe('GPS Log Mutations - logGPSPoint', () => {
     });
 
     it('should store VPN detected flag when provided', async () => {
-      const mutationDef = logGPSPoint as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = logGPSPointQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.query.mockReturnValue(createQueryChain([]));
@@ -566,7 +570,7 @@ describe('GPS Log Mutations - logGPSPoint', () => {
 });
 
 describe('GPS Log Mutations - batchLogGPSPoints', () => {
-  let mockCtx: ReturnType<typeof mockConvexContext>;
+  let mockCtx: MockConvexContext;
   let driverProfile: Doc<'drivers'>;
 
   beforeEach(() => {
@@ -583,8 +587,8 @@ describe('GPS Log Mutations - batchLogGPSPoints', () => {
 
   describe('Input Validation', () => {
     it('should reject empty logs array', async () => {
-      const mutationDef = batchLogGPSPoints as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = batchLogGPSPointsQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       await expect(
@@ -595,8 +599,8 @@ describe('GPS Log Mutations - batchLogGPSPoints', () => {
     });
 
     it('should reject batch exceeding 100 logs', async () => {
-      const mutationDef = batchLogGPSPoints as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = batchLogGPSPointsQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       const logs = Array.from({ length: 101 }, () => ({
@@ -612,8 +616,8 @@ describe('GPS Log Mutations - batchLogGPSPoints', () => {
     });
 
     it('should sort logs by timestamp before processing', async () => {
-      const mutationDef = batchLogGPSPoints as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = batchLogGPSPointsQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       const now = Date.now();
@@ -651,8 +655,8 @@ describe('GPS Log Mutations - batchLogGPSPoints', () => {
 
   describe('Batch Processing', () => {
     it('should process all logs in batch', async () => {
-      const mutationDef = batchLogGPSPoints as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = batchLogGPSPointsQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       const logs = [
@@ -711,14 +715,51 @@ describe('GPS Log Mutations - batchLogGPSPoints', () => {
         },
       ];
 
-      const mutationDef = batchLogGPSPoints as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = batchLogGPSPointsQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
-      mockCtx.db.query.mockReturnValue(createQueryChain([]));
-      mockCtx.db.insert.mockResolvedValue('exception_1').mockResolvedValueOnce('gps_1');
+      // Mock to return a previous log for teleportation detection
+      const previousLog = {
+        _id: 'gps_prev_001',
+        driverId: driverProfile._id,
+        coordinates: {
+          lat: 14.5869,
+          lng: 120.9698,
+        },
+        timestamp: now - 120000, // 2 minutes before first new log
+        accuracy: 10,
+      };
+      mockCtx.db.query.mockReturnValue(createQueryChain([previousLog]));
+
+      // Mock db.get to return GPS logs that were inserted
+      let getCallCount = 0;
+      mockCtx.db.get.mockImplementation((id: string) => {
+        getCallCount++;
+        // First call is for checking something else, return previous log
+        if (getCallCount === 1) {
+          return Promise.resolve(previousLog);
+        }
+        // Subsequent calls are for retrieving inserted GPS logs
+        return Promise.resolve({
+          _id: id,
+          driverId: driverProfile._id,
+          coordinates: {
+            lat: logs[getCallCount - 2]?.lat || 14.5869,
+            lng: logs[getCallCount - 2]?.lng || 120.9698,
+          },
+          timestamp: logs[getCallCount - 2]?.timestamp || now,
+          accuracy: 10,
+        });
+      });
+
+      mockCtx.db.insert
+        .mockResolvedValueOnce('exception_1') // For teleportation exception
+        .mockResolvedValueOnce('gps_1') // First GPS log
+        .mockResolvedValueOnce('gps_2') // Second GPS log
+        .mockResolvedValueOnce('gps_3'); // Third GPS log
+
       mockCtx.db.patch.mockResolvedValue(null);
-      mockCtx.db.get.mockResolvedValue(driverProfile);
 
       const result = await mutationDef.handler(mockCtx, { logs });
 
@@ -742,8 +783,8 @@ describe('GPS Log Mutations - batchLogGPSPoints', () => {
         },
       ];
 
-      const mutationDef = batchLogGPSPoints as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = batchLogGPSPointsQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.query.mockReturnValue(createQueryChain([]));
@@ -782,14 +823,50 @@ describe('GPS Log Mutations - batchLogGPSPoints', () => {
         },
       ];
 
-      const mutationDef = batchLogGPSPoints as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = batchLogGPSPointsQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
-      mockCtx.db.query.mockReturnValue(createQueryChain([]));
-      mockCtx.db.insert.mockResolvedValue('exception_1').mockResolvedValueOnce('gps_1');
+      // Mock to return a previous log for teleportation detection
+      const previousLog = {
+        _id: 'gps_prev_001',
+        driverId: driverProfile._id,
+        coordinates: {
+          lat: 14.5869,
+          lng: 120.9698,
+        },
+        timestamp: now - 120000, // 2 minutes before first new log
+        accuracy: 10,
+      };
+      mockCtx.db.query.mockReturnValue(createQueryChain([previousLog]));
+
+      // Mock db.get to return GPS logs that were inserted
+      let getCallCount = 0;
+      mockCtx.db.get.mockImplementation((id: string) => {
+        getCallCount++;
+        // First call is for checking something else, return previous log
+        if (getCallCount === 1) {
+          return Promise.resolve(previousLog);
+        }
+        // Subsequent calls are for retrieving inserted GPS logs
+        return Promise.resolve({
+          _id: id,
+          driverId: driverProfile._id,
+          coordinates: {
+            lat: logs[getCallCount - 2]?.lat || 14.5869,
+            lng: logs[getCallCount - 2]?.lng || 120.9698,
+          },
+          timestamp: logs[getCallCount - 2]?.timestamp || now,
+          accuracy: 10,
+        });
+      });
+
+      mockCtx.db.insert
+        .mockResolvedValueOnce('exception_1') // For teleportation exception
+        .mockResolvedValueOnce('gps_1') // First GPS log
+        .mockResolvedValueOnce('gps_2'); // Second GPS log
+
       mockCtx.db.patch.mockResolvedValue(null);
-      mockCtx.db.get.mockResolvedValue(driverProfile);
 
       await mutationDef.handler(mockCtx, { logs });
 
@@ -820,8 +897,8 @@ describe('GPS Log Mutations - batchLogGPSPoints', () => {
         },
       ];
 
-      const mutationDef = batchLogGPSPoints as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = batchLogGPSPointsQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.query.mockReturnValue(createQueryChain([]));

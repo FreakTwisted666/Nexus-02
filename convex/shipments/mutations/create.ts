@@ -58,16 +58,10 @@ import { requireManager, createAuditLog } from "../../lib/auth";
  */
 export default mutation({
   args: {
-    trackingNumber: v.string(),
-    customerName: v.string(),
-    customerPhone: v.string(),
+    customerId: v.id("customers"),
+    trackingNumber: v.optional(v.string()),
     pickupAddress: v.string(),
     pickupCoordinates: v.object({
-      lat: v.number(),
-      lng: v.number(),
-    }),
-    deliveryAddress: v.string(),
-    deliveryCoordinates: v.object({
       lat: v.number(),
       lng: v.number(),
     }),
@@ -75,32 +69,37 @@ export default mutation({
       start: v.number(),
       end: v.number(),
     }),
+    deliveryAddress: v.string(),
+    deliveryCoordinates: v.object({
+      lat: v.number(),
+      lng: v.number(),
+    }),
     deliveryTimeWindow: v.object({
       start: v.number(),
       end: v.number(),
     }),
-    packageDetails: v.object({
-      weight: v.number(), // kg
-      dimensions: v.object({
-        length: v.number(), // cm
-        width: v.number(),
-        height: v.number(),
-      }),
-      description: v.string(),
-      category: v.optional(v.string()),
-      value: v.optional(v.number()), // PHP
-      requiresSignature: v.boolean(),
-      isFragile: v.optional(v.boolean()),
-    }),
-    priority: v.optional(
-      v.string()
-    ),
-    specialInstructions: v.optional(v.string()),
-    notes: v.optional(v.string()),
+    deliveryInstructions: v.optional(v.string()),
+    packageWeight: v.number(),
+    packageDimensions: v.optional(v.object({
+      l: v.number(),
+      w: v.number(),
+      h: v.number(),
+    })),
+    packageDescription: v.string(),
+    priority: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     // Enforce RBAC: Only managers/admins can create shipments
     const user = await requireManager(ctx);
+
+    // Validate customer belongs to user's company
+    const customer = await ctx.db.get(args.customerId);
+    if (!customer) {
+      throw new Error("Customer not found");
+    }
+    if (customer.companyId !== user.companyId) {
+      throw new Error("Forbidden: Customer does not belong to your company");
+    }
 
     // Validation: Coordinates must exist
     if (
@@ -150,69 +149,52 @@ export default mutation({
       throw new Error("Invalid pickup time window: Pickup time must be in the future");
     }
 
-    // Validation: Package details
-    if (args.packageDetails.weight <= 0) {
+    // Validation: Package weight
+    if (args.packageWeight <= 0) {
       throw new Error("Invalid package weight: Must be greater than 0");
     }
 
-    if (
-      args.packageDetails.dimensions.length <= 0 ||
-      args.packageDetails.dimensions.width <= 0 ||
-      args.packageDetails.dimensions.height <= 0
-    ) {
-      throw new Error("Invalid package dimensions: All values must be greater than 0");
+    // Validation: Package dimensions if provided
+    if (args.packageDimensions) {
+      if (
+        args.packageDimensions.l <= 0 ||
+        args.packageDimensions.w <= 0 ||
+        args.packageDimensions.h <= 0
+      ) {
+        throw new Error("Invalid package dimensions: All values must be greater than 0");
+      }
     }
 
-    // Generate tracking number if not provided (using prefix + timestamp)
+    // Generate tracking number if not provided
     const trackingNumber =
-      args.trackingNumber || `NXS-${Date.now()}-${Math.random().toString(36).substr(2, 6)}`;
+      args.trackingNumber || `NXS-${Date.now()}-${Math.random().toString(36).substring(2, 8)}`;
 
     // Create the shipment
     const shipmentId = await ctx.db.insert("shipments", {
       companyId: user.companyId,
+      customerId: args.customerId,
       trackingNumber,
       status: "pending",
-      driverId: undefined,
-
-      // Customer info
-      customerName: args.customerName,
-      customerPhone: args.customerPhone,
-
-      // Pickup details
-      pickupAddress: args.pickupAddress,
-      pickupCoordinates: args.pickupCoordinates,
-      pickupTimeWindow: args.pickupTimeWindow,
-      pickedUpAt: undefined,
-
-      // Delivery details
-      deliveryAddress: args.deliveryAddress,
-      deliveryCoordinates: args.deliveryCoordinates,
-      deliveryTimeWindow: args.deliveryTimeWindow,
-      deliveredAt: undefined,
-
-      // Package details
-      packageDetails: args.packageDetails,
-
-      // Priority and special instructions
       priority: args.priority || "normal",
-      specialInstructions: args.specialInstructions,
-      notes: args.notes,
-
-      // POD data (empty initially)
-      podData: undefined,
-
-      // AI metadata
-      aiMetadata: {
-        dispatchRecommendation: undefined,
-        autoDispatched: false,
-        confidence: undefined,
-        reasoning: undefined,
+      pickup: {
+        address: args.pickupAddress,
+        coordinates: args.pickupCoordinates,
+        timeWindow: args.pickupTimeWindow,
       },
-
-      // Metadata
+      delivery: {
+        address: args.deliveryAddress,
+        coordinates: args.deliveryCoordinates,
+        timeWindow: args.deliveryTimeWindow,
+        instructions: args.deliveryInstructions,
+      },
+      package: {
+        weight: args.packageWeight,
+        dimensions: args.packageDimensions,
+        description: args.packageDescription,
+      },
       createdAt: Date.now(),
       updatedAt: Date.now(),
-      createdBy: user.userId,
+      updatedBy: user.userId,
     });
 
     // Create audit log
@@ -224,7 +206,7 @@ export default mutation({
       shipmentId.toString(),
       { after: { trackingNumber, status: "pending" } },
       {
-        customerName: args.customerName,
+        customerName: customer.name,
         pickupAddress: args.pickupAddress,
         deliveryAddress: args.deliveryAddress,
       }

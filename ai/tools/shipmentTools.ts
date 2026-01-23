@@ -16,22 +16,48 @@ import { z } from 'zod';
 
 import { ai } from '../genkit.config';
 import { PRIORITY_ORDER } from './constants';
+import type {
+  GenkitToolContext,
+  Coordinates,
+  TimeWindow,
+  PackageDetails,
+  ShipmentPriority,
+  ShipmentStatus,
+  AIMetadata,
+} from '../types/shared';
+
+// Re-export types for backward compatibility
+export type { ShipmentPriority, ShipmentStatus } from '../types/shared';
 
 /**
- * Shipment priority values for type safety
+ * Shipment data structure
  */
-export type ShipmentPriority = 'urgent' | 'high' | 'medium' | 'low';
-
-/**
- * Shipment status values for type safety
- */
-export type ShipmentStatus =
-  | 'pending'
-  | 'assigned'
-  | 'in_transit'
-  | 'delivered'
-  | 'failed'
-  | 'cancelled';
+export interface ShipmentData {
+  _id: string;
+  companyId: string;
+  priority: ShipmentPriority;
+  status?: ShipmentStatus;
+  driverId?: string;
+  pickup: {
+    address: string;
+    coordinates: Coordinates;
+    timeWindow: TimeWindow;
+  };
+  delivery: {
+    address: string;
+    coordinates: Coordinates;
+    timeWindow: TimeWindow;
+    instructions?: string;
+  };
+  package: PackageDetails;
+  podId?: string;
+  podSignature?: string;
+  podTimestamp?: number;
+  podLocation?: Coordinates;
+  aiMetadata?: AIMetadata;
+  createdAt: number;
+  updatedAt: number;
+}
 
 /**
  * Tool: Get Unassigned Shipments
@@ -118,10 +144,10 @@ export const getUnassignedShipments = ai.defineTool(
       })
     ),
   },
-  async ({ companyId }, context) => {
+  async ({ companyId }, context: GenkitToolContext) => {
     try {
       // Query Convex for pending shipments
-      const pendingShipments = await context.runQuery('shipments:queries:listPending', {});
+      const pendingShipments = await context.runQuery<ShipmentData[]>('shipments:queries:listPending', {});
 
       // Filter by company ID (multi-tenant scoping)
       const companyShipments = pendingShipments.filter(
@@ -249,10 +275,10 @@ export const getShipmentById = ai.defineTool(
       updatedAt: z.number(),
     }).nullable(),
   },
-  async ({ shipmentId }, context) => {
+  async ({ shipmentId }, context: GenkitToolContext) => {
     try {
       // Query the shipment by ID
-      const shipment = await context.runQuery('shipments:queries:getById', {
+      const shipment = await context.runQuery<ShipmentData | null>('shipments:queries:getById', {
         id: shipmentId,
       });
 
@@ -350,10 +376,10 @@ export const getCompanyShipments = ai.defineTool(
       })
     ),
   },
-  async ({ companyId, status }, context) => {
+  async ({ companyId, status }, context: GenkitToolContext) => {
     try {
       // Query shipments by company
-      const shipments = await context.runQuery('shipments:queries:listByCompany', {
+      const shipments = await context.runQuery<ShipmentData[]>('shipments:queries:listByCompany', {
         companyId,
       });
 

@@ -68,12 +68,19 @@ export const mockShipment = createTestShipment({
   companyId: mockCompany._id,
   status: 'pending',
   trackingNumber: 'NXS-2024-001',
-  deliveryCoordinates: MANILA_LOCATIONS.quezon_city,
-  packageDetails: {
+  delivery: {
+    address: '789 Commerce St, Ortigas Center, Pasig',
+    coordinates: MANILA_LOCATIONS.quezon_city,
+    timeWindow: {
+      start: Date.now() + 3600000,
+      end: Date.now() + 7200000,
+    },
+    instructions: 'Leave at door',
+  },
+  package: {
     weight: 5.5,
     dimensions: { l: 30, w: 20, h: 15 },
     description: 'Test package',
-    requiresSignature: true,
   },
 });
 
@@ -83,12 +90,19 @@ export const assignedShipment = createTestShipment({
   status: 'assigned',
   driverId: mockDriver._id,
   trackingNumber: 'NXS-2024-002',
-  deliveryCoordinates: MANILA_LOCATIONS.quezon_city,
-  packageDetails: {
+  delivery: {
+    address: '789 Commerce St, Ortigas Center, Pasig',
+    coordinates: MANILA_LOCATIONS.quezon_city,
+    timeWindow: {
+      start: Date.now() + 3600000,
+      end: Date.now() + 7200000,
+    },
+    instructions: 'Leave at door',
+  },
+  package: {
     weight: 5.5,
     dimensions: { l: 30, w: 20, h: 15 },
     description: 'Test package',
-    requiresSignature: true,
   },
 });
 
@@ -98,12 +112,19 @@ export const inTransitShipment = createTestShipment({
   status: 'in_transit',
   driverId: mockDriver._id,
   trackingNumber: 'NXS-2024-003',
-  deliveryCoordinates: MANILA_LOCATIONS.quezon_city,
-  packageDetails: {
+  delivery: {
+    address: '789 Commerce St, Ortigas Center, Pasig',
+    coordinates: MANILA_LOCATIONS.quezon_city,
+    timeWindow: {
+      start: Date.now() + 3600000,
+      end: Date.now() + 7200000,
+    },
+    instructions: 'Leave at door',
+  },
+  package: {
     weight: 5.5,
     dimensions: { l: 30, w: 20, h: 15 },
     description: 'Test package',
-    requiresSignature: true,
   },
 });
 
@@ -124,7 +145,7 @@ export function createShipmentTestContext(overrides: Record<string, unknown> = {
     email: mockManager.email,
   });
 
-  // Setup query returns for auth
+  // Setup query returns for auth and shipments
   context.runQuery.mockImplementation((name: string, args: Record<string, unknown>) => {
     if (name === 'users:getProfile') {
       return Promise.resolve({
@@ -137,6 +158,19 @@ export function createShipmentTestContext(overrides: Record<string, unknown> = {
     if (name === 'drivers:getByUserId') {
       if (args?.userId === 'user_driver_123') {
         return Promise.resolve(mockDriver);
+      }
+    }
+    // Handle shipments:get query (used by requireCompanyShipment)
+    if (name === 'shipments:get') {
+      const id = args?.id as string;
+      if (id === mockShipment._id.toString() || id === mockShipment._id) {
+        return Promise.resolve(mockShipment);
+      }
+      if (id === assignedShipment._id.toString() || id === assignedShipment._id) {
+        return Promise.resolve(assignedShipment);
+      }
+      if (id === inTransitShipment._id.toString() || id === inTransitShipment._id) {
+        return Promise.resolve(inTransitShipment);
       }
     }
     return Promise.resolve(null);
@@ -176,6 +210,30 @@ export function createShipmentTestContext(overrides: Record<string, unknown> = {
   // Setup db.patch for updates
   context.db.patch.mockResolvedValue(undefined);
 
+  // Setup basic db.query mock for shipment queries
+  const createBasicQueryChain = () => {
+    const chain: any = {};
+    chain.eq = vi.fn().mockReturnValue(chain);
+    chain.field = vi.fn().mockReturnValue(chain);
+    chain.filter = vi.fn().mockReturnValue(chain);
+    chain.order = vi.fn().mockReturnValue(chain);
+    chain.collect = vi.fn().mockResolvedValue([]);
+    chain.take = vi.fn().mockResolvedValue([]);
+    chain.first = vi.fn().mockResolvedValue(null);
+    chain.gte = vi.fn().mockReturnValue(chain);
+    chain.lte = vi.fn().mockReturnValue(chain);
+    return chain;
+  };
+
+  const basicQueryChain = createBasicQueryChain();
+
+  context.db.query.mockReturnValue({
+    withIndex: vi.fn().mockImplementation((indexName: string, cb: (q: any) => any) => {
+      cb(basicQueryChain);
+      return basicQueryChain;
+    }),
+  });
+
   // Setup runMutation for audit logs and exceptions
   context.runMutation.mockResolvedValue(undefined);
 
@@ -196,6 +254,30 @@ export function createDriverTestContext(driverId: Id<'drivers'> = mockDriver._id
     email: 'driver@test.com',
   });
 
+  // Setup db.query mock for driver context
+  const createQueryChain = () => {
+    const chain: any = {};
+    chain.eq = vi.fn().mockReturnValue(chain);
+    chain.field = vi.fn().mockReturnValue(chain);
+    chain.filter = vi.fn().mockReturnValue(chain);
+    chain.order = vi.fn().mockReturnValue(chain);
+    chain.collect = vi.fn().mockResolvedValue([]);
+    chain.take = vi.fn().mockResolvedValue([]);
+    chain.first = vi.fn().mockResolvedValue(null);
+    chain.gte = vi.fn().mockReturnValue(chain);
+    chain.lte = vi.fn().mockReturnValue(chain);
+    return chain;
+  };
+
+  const mockQueryBuilder = createQueryChain();
+
+  context.db.query.mockReturnValue({
+    withIndex: vi.fn().mockImplementation((indexName: string, cb: (q: any) => any) => {
+      cb(mockQueryBuilder);
+      return mockQueryBuilder;
+    }),
+  });
+
   context.runQuery.mockImplementation((name: string, args: Record<string, unknown>) => {
     if (name === 'users:getProfile') {
       return Promise.resolve({
@@ -211,6 +293,19 @@ export function createDriverTestContext(driverId: Id<'drivers'> = mockDriver._id
         userId: 'user_driver_123',
       });
     }
+    // Handle shipments:get query (used by requireCompanyShipment)
+    if (name === 'shipments:get') {
+      const id = args?.id as string;
+      if (id === mockShipment._id.toString() || id === mockShipment._id) {
+        return Promise.resolve(mockShipment);
+      }
+      if (id === assignedShipment._id.toString() || id === assignedShipment._id) {
+        return Promise.resolve(assignedShipment);
+      }
+      if (id === inTransitShipment._id.toString() || id === inTransitShipment._id) {
+        return Promise.resolve(inTransitShipment);
+      }
+    }
     return Promise.resolve(null);
   });
 
@@ -225,19 +320,44 @@ export function createDriverTestContext(driverId: Id<'drivers'> = mockDriver._id
 export function createQueryTestContext(shipments: unknown[] = []) {
   const context = createShipmentTestContext();
 
-  // Setup query builder mock
-  const mockQueryBuilder = {
-    eq: vi.fn().mockReturnThis(),
-    filter: vi.fn().mockReturnThis(),
-    order: vi.fn().mockReturnThis(),
-    take: vi.fn().mockResolvedValue(shipments),
-    collect: vi.fn().mockResolvedValue(shipments),
-    first: vi.fn().mockResolvedValue(shipments[0] || null),
-    unique: vi.fn().mockResolvedValue(shipments[0] || null),
+  // Create expression builder for filter callbacks (has eq, field, etc.)
+  const expressionBuilder: any = {
+    eq: vi.fn().mockReturnValue({}),
+    field: vi.fn().mockReturnValue({}),
+    gte: vi.fn().mockReturnValue({}),
+    lte: vi.fn().mockReturnValue({}),
   };
 
+  // Setup query builder mock with proper chaining
+  const createQueryChain = () => {
+    // Use lazy initialization to avoid temporal dead zone
+    const chain: any = {};
+    chain.eq = vi.fn().mockReturnValue(chain);
+    chain.field = vi.fn().mockReturnValue(chain);
+    // Filter receives a callback that gets the expression builder, returns chain for further chaining
+    chain.filter = vi.fn().mockImplementation((cb: (q: any) => any) => {
+      cb(expressionBuilder);
+      return chain;
+    });
+    chain.order = vi.fn().mockReturnValue(chain);
+    chain.take = vi.fn().mockResolvedValue(shipments);
+    chain.collect = vi.fn().mockResolvedValue(shipments);
+    chain.first = vi.fn().mockResolvedValue(shipments[0] || null);
+    chain.unique = vi.fn().mockResolvedValue(shipments[0] || null);
+    // Add gte and lte for date range queries on chain level
+    chain.gte = vi.fn().mockReturnValue(chain);
+    chain.lte = vi.fn().mockReturnValue(chain);
+    return chain;
+  };
+
+  const mockQueryBuilder = createQueryChain();
+
   context.db.query.mockReturnValue({
-    withIndex: vi.fn().mockReturnValue(mockQueryBuilder),
+    withIndex: vi.fn().mockImplementation((indexName: string, cb: (q: any) => any) => {
+      // Execute the callback with the query chain
+      cb(mockQueryBuilder);
+      return mockQueryBuilder;
+    }),
   });
 
   return context;

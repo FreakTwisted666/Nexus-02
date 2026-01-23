@@ -9,8 +9,11 @@
 
 import { describe, it, expect, beforeEach, vi } from 'vitest';
 
-import markMockLocation from '../markMockLocation';
-import markVPNDetected from '../markVPNDetected';
+import markMockLocationQuery from '../markMockLocation';
+import markVPNDetectedQuery from '../markVPNDetected';
+
+// Helper to access handler from Convex query/mutation default exports
+const h = <T,>(q: { handler: T }): T => q.handler;
 
 import type { Doc } from '../../_generated/dataModel';
 import {
@@ -46,7 +49,7 @@ function createQueryChain<T>(results: T[]) {
 // ===== TESTS =====
 
 describe('Fraud Mutations - markMockLocation', () => {
-  let mockCtx: ReturnType<typeof mockConvexContext>;
+  let mockCtx: MockConvexContext;
   let driverProfile: Doc<'drivers'>;
   let gpsLog: Doc<'gps_logs'>;
 
@@ -66,8 +69,8 @@ describe('Fraud Mutations - markMockLocation', () => {
 
   describe('Authentication & Authorization', () => {
     it('should require driver, manager, or admin role', async () => {
-      const mutationDef = markMockLocation as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = markMockLocationQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       // Mock auth to return unauthorized user
@@ -82,8 +85,8 @@ describe('Fraud Mutations - markMockLocation', () => {
     });
 
     it('should allow drivers to mark their own GPS logs', async () => {
-      const mutationDef = markMockLocation as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = markMockLocationQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.get
@@ -107,8 +110,8 @@ describe('Fraud Mutations - markMockLocation', () => {
       });
       const otherGpsLog = createTestGPSLog(otherDriver._id);
 
-      const mutationDef = markMockLocation as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = markMockLocationQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.get.mockResolvedValueOnce(otherGpsLog);
@@ -142,8 +145,8 @@ describe('Fraud Mutations - markMockLocation', () => {
         }),
       });
 
-      const mutationDef = markMockLocation as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = markMockLocationQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       managerCtx.db.get
@@ -163,8 +166,8 @@ describe('Fraud Mutations - markMockLocation', () => {
 
   describe('GPS Log Verification', () => {
     it('should throw error if GPS log not found', async () => {
-      const mutationDef = markMockLocation as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = markMockLocationQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.get.mockResolvedValueOnce(null);
@@ -178,8 +181,8 @@ describe('Fraud Mutations - markMockLocation', () => {
     });
 
     it('should update GPS log isMockLocation flag', async () => {
-      const mutationDef = markMockLocation as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = markMockLocationQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.get
@@ -202,8 +205,8 @@ describe('Fraud Mutations - markMockLocation', () => {
 
   describe('Exception Creation', () => {
     it('should create exception record for mock location', async () => {
-      const mutationDef = markMockLocation as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = markMockLocationQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.get
@@ -232,8 +235,8 @@ describe('Fraud Mutations - markMockLocation', () => {
     });
 
     it('should include GPS log ID in exception evidence', async () => {
-      const mutationDef = markMockLocation as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = markMockLocationQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.get
@@ -268,8 +271,8 @@ describe('Fraud Mutations - markMockLocation', () => {
         allowMockLocation: true,
       };
 
-      const mutationDef = markMockLocation as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = markMockLocationQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.get
@@ -306,8 +309,8 @@ describe('Fraud Mutations - markMockLocation', () => {
         },
       });
 
-      const mutationDef = markMockLocation as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = markMockLocationQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.get
@@ -340,8 +343,8 @@ describe('Fraud Mutations - markMockLocation', () => {
         },
       });
 
-      const mutationDef = markMockLocation as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = markMockLocationQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.get
@@ -370,8 +373,8 @@ describe('Fraud Mutations - markMockLocation', () => {
         performanceMetrics: undefined,
       });
 
-      const mutationDef = markMockLocation as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = markMockLocationQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.get
@@ -398,8 +401,8 @@ describe('Fraud Mutations - markMockLocation', () => {
 
   describe('Audit Logging', () => {
     it('should create audit log entry', async () => {
-      const mutationDef = markMockLocation as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = markMockLocationQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.get
@@ -429,8 +432,8 @@ describe('Fraud Mutations - markMockLocation', () => {
     });
 
     it('should include exception ID in audit log', async () => {
-      const mutationDef = markMockLocation as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = markMockLocationQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.get
@@ -456,8 +459,8 @@ describe('Fraud Mutations - markMockLocation', () => {
 
   describe('Return Value', () => {
     it('should return success response with exception ID', async () => {
-      const mutationDef = markMockLocation as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = markMockLocationQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.get
@@ -481,7 +484,7 @@ describe('Fraud Mutations - markMockLocation', () => {
 });
 
 describe('Fraud Mutations - markVPNDetected', () => {
-  let mockCtx: ReturnType<typeof mockConvexContext>;
+  let mockCtx: MockConvexContext;
   let driverProfile: Doc<'drivers'>;
   let gpsLog: Doc<'gps_logs'>;
 
@@ -501,8 +504,8 @@ describe('Fraud Mutations - markVPNDetected', () => {
 
   describe('Authentication & Authorization', () => {
     it('should require driver, manager, or admin role', async () => {
-      const mutationDef = markVPNDetected as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = markVPNDetectedQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       // Mock auth to return unauthorized user
@@ -517,8 +520,8 @@ describe('Fraud Mutations - markVPNDetected', () => {
     });
 
     it('should allow drivers to mark their own GPS logs', async () => {
-      const mutationDef = markVPNDetected as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = markVPNDetectedQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.get
@@ -542,8 +545,8 @@ describe('Fraud Mutations - markVPNDetected', () => {
       });
       const otherGpsLog = createTestGPSLog(otherDriver._id);
 
-      const mutationDef = markVPNDetected as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = markVPNDetectedQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.get.mockResolvedValueOnce(otherGpsLog);
@@ -561,8 +564,8 @@ describe('Fraud Mutations - markVPNDetected', () => {
 
   describe('GPS Log Verification', () => {
     it('should throw error if GPS log not found', async () => {
-      const mutationDef = markVPNDetected as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = markVPNDetectedQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.get.mockResolvedValueOnce(null);
@@ -576,8 +579,8 @@ describe('Fraud Mutations - markVPNDetected', () => {
     });
 
     it('should update GPS log isVPNDetected flag', async () => {
-      const mutationDef = markVPNDetected as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = markVPNDetectedQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.get
@@ -600,8 +603,8 @@ describe('Fraud Mutations - markVPNDetected', () => {
 
   describe('Exception Creation', () => {
     it('should create exception record for VPN detection', async () => {
-      const mutationDef = markVPNDetected as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = markVPNDetectedQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.get
@@ -637,8 +640,8 @@ describe('Fraud Mutations - markVPNDetected', () => {
         tunnelType: 'UDP',
       };
 
-      const mutationDef = markVPNDetected as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = markVPNDetectedQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.get
@@ -665,8 +668,8 @@ describe('Fraud Mutations - markVPNDetected', () => {
     });
 
     it('should include location and timestamp in exception evidence', async () => {
-      const mutationDef = markVPNDetected as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = markVPNDetectedQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.get
@@ -705,8 +708,8 @@ describe('Fraud Mutations - markVPNDetected', () => {
         },
       });
 
-      const mutationDef = markVPNDetected as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = markVPNDetectedQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.get
@@ -733,8 +736,8 @@ describe('Fraud Mutations - markVPNDetected', () => {
 
   describe('Audit Logging', () => {
     it('should create audit log entry', async () => {
-      const mutationDef = markVPNDetected as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = markVPNDetectedQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.get
@@ -770,8 +773,8 @@ describe('Fraud Mutations - markVPNDetected', () => {
         serverLocation: 'Japan',
       };
 
-      const mutationDef = markVPNDetected as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = markVPNDetectedQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.get
@@ -798,8 +801,8 @@ describe('Fraud Mutations - markVPNDetected', () => {
 
   describe('Return Value', () => {
     it('should return success response with exception ID', async () => {
-      const mutationDef = markVPNDetected as unknown as {
-        handler: (ctx: ReturnType<typeof mockConvexContext>, args: Record<string, unknown>) => Promise<unknown>;
+      const mutationDef = markVPNDetectedQuery as unknown as {
+        handler: (ctx: MockConvexContext, args: Record<string, unknown>) => Promise<unknown>;
       };
 
       mockCtx.db.get

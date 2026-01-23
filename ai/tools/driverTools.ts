@@ -16,24 +16,38 @@
 import { z } from 'zod';
 
 import { ai } from '../genkit.config';
+import type {
+  GenkitToolContext,
+  DriverStatus,
+  DriverLocation,
+  DriverPerformanceMetrics,
+  Coordinates,
+} from '../types/shared';
 
-// Type definitions
-export type DriverStatus = 'active' | 'on_route' | 'offline' | 'suspended';
-export interface GPSCoordinates { lat: number; lng: number; }
-export interface DriverLocation {
-  lat: number;
-  lng: number;
-  timestamp: number;
-  accuracy: number;
-  speed?: number;
-  heading?: number;
-  isMockLocation: boolean;
-  isVPNDetected: boolean;
-}
-export interface DriverPerformanceMetrics {
-  completionRate: number;
-  avgDeliveryTime: number;
-  fraudIncidents: number;
+// Re-export types for backward compatibility
+export type { DriverStatus, DriverLocation, DriverPerformanceMetrics } from '../types/shared';
+
+/**
+ * GPS Coordinates alias for backward compatibility
+ * @deprecated Use Coordinates from shared types instead
+ */
+export interface GPSCoordinates extends Coordinates {}
+
+/**
+ * Driver data structure
+ */
+export interface DriverData {
+  _id: string;
+  companyId: string;
+  userId: string;
+  name: string;
+  phone: string;
+  licenseNumber: string;
+  licenseExpiry: number;
+  status: DriverStatus;
+  assignedVehicleId?: string;
+  currentLocation?: DriverLocation;
+  performanceMetrics: DriverPerformanceMetrics;
 }
 
 /**
@@ -87,16 +101,16 @@ export const getActiveDrivers = ai.defineTool(
       })
     ),
   },
-  async ({ companyId }, context) => {
+  async ({ companyId }, context: GenkitToolContext) => {
     try {
       // Query all drivers for the company (filtered by status)
-      const allDrivers = await context.runQuery('drivers:listByStatus', {
+      const allDrivers = await context.runQuery<DriverData[]>('drivers:listByStatus', {
         companyId,
         status: 'active',
       });
 
       // Also get drivers on route
-      const driversOnRoute = await context.runQuery('drivers:listByStatus', {
+      const driversOnRoute = await context.runQuery<DriverData[]>('drivers:listByStatus', {
         companyId,
         status: 'on_route',
       });
@@ -175,10 +189,10 @@ export const getDriverLocation = ai.defineTool(
       isVPNDetected: z.boolean(),
     }).nullable(),
   },
-  async ({ driverId }, context) => {
+  async ({ driverId }, context: GenkitToolContext) => {
     try {
       // Query the most recent GPS log for the driver
-      const latestGPS = await context.runQuery('gps_logs:getLatest', {
+      const latestGPS = await context.runQuery<{ coordinates: { lat: number; lng: number }; timestamp: number; accuracy: number; speed?: number; heading?: number; isMockLocation: boolean; isVPNDetected: boolean } | null>('gps_logs:getLatest', {
         driverId,
       });
 
@@ -248,10 +262,10 @@ export const getDriverById = ai.defineTool(
       }),
     }).nullable(),
   },
-  async ({ driverId }, context) => {
+  async ({ driverId }, context: GenkitToolContext) => {
     try {
       // Query the driver by ID
-      const driver = await context.runQuery('drivers:get', {
+      const driver = await context.runQuery<DriverData | null>('drivers:get', {
         id: driverId,
       });
 
@@ -310,10 +324,10 @@ export const getDriverByIdWithLocation = ai.defineTool(
         .optional(),
     }).nullable(),
   },
-  async ({ driverId }, context) => {
+  async ({ driverId }, context: GenkitToolContext) => {
     try {
       // Query the driver by ID
-      const driver = await context.runQuery('drivers:get', {
+      const driver = await context.runQuery<DriverData | null>('drivers:get', {
         id: driverId,
       });
 
@@ -322,7 +336,7 @@ export const getDriverByIdWithLocation = ai.defineTool(
       }
 
       // Get latest GPS location
-      const latestGPS = await context.runQuery('gps_logs:getLatest', {
+      const latestGPS = await context.runQuery<{ coordinates: { lat: number; lng: number }; timestamp: number; accuracy: number; speed?: number; heading?: number; isMockLocation: boolean; isVPNDetected: boolean } | null>('gps_logs:getLatest', {
         driverId,
       });
 
@@ -387,10 +401,10 @@ export const getGPSLogsForDriver = ai.defineTool(
       })
     ),
   },
-  async ({ driverId, startTime, endTime }, context) => {
+  async ({ driverId, startTime, endTime }, context: GenkitToolContext) => {
     try {
       // Query GPS logs for driver in time range
-      const logs = await context.runQuery('gps_logs:getByTimeRange', {
+      const logs = await context.runQuery<Array<{ _id: string; driverId: string; timestamp: number; coordinates: { lat: number; lng: number }; accuracy: number; speed?: number; heading?: number; isMockLocation: boolean; isVPNDetected: boolean; batteryLevel?: number }>>('gps_logs:getByTimeRange', {
         driverId,
         startTime,
         endTime,

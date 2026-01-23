@@ -22,6 +22,14 @@
  */
 
 // =============================================================================
+// TYPE EXPORTS
+// =============================================================================
+export type { GenkitToolContext, GenkitFlowContext } from '../types/shared';
+
+// Re-export as ConvexToolContext for backward compatibility
+export type { GenkitToolContext as ConvexToolContext } from '../types/shared';
+
+// =============================================================================
 // SHIPMENT TOOLS
 // =============================================================================
 import {

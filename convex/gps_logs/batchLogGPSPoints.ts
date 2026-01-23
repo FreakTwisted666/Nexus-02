@@ -191,7 +191,7 @@ export default mutation({
               evidence: {
                 gpsLogIds: lastLog ? [lastLog._id] : [],
                 metadata: {
-                  previousLocation: lastLog.coordinates,
+                  previousLocation: lastLog ? lastLog.coordinates : { lat: 0, lng: 0 },
                   newLocation: { lat: log.lat, lng: log.lng },
                   speedKmh: teleportationResult.speedKmh,
                   distanceKm: teleportationResult.distanceKm,
@@ -247,10 +247,11 @@ export default mutation({
     // Step 9: Update driver's fraud incidents count if any teleportation detected
     if (totalTeleportationIncidents > 0) {
       const currentFraudIncidents =
-        driverProfile.performanceMetrics?.fraudIncidents || 0;
+        driverProfile.performanceMetrics.fraudIncidents || 0;
       await ctx.db.patch(driverId, {
         performanceMetrics: {
-          ...driverProfile.performanceMetrics,
+          completionRate: driverProfile.performanceMetrics.completionRate,
+          avgDeliveryTime: driverProfile.performanceMetrics.avgDeliveryTime,
           fraudIncidents: currentFraudIncidents + totalTeleportationIncidents,
         },
       });

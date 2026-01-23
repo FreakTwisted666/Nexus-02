@@ -28,12 +28,16 @@ import {
   mockShipment,
   assignedShipment,
   inTransitShipment,
+  otherCompanyDriver,
 } from './testHelpers';
-import getById from '../queries/getById';
-import getByDriver from '../queries/getByDriver';
-import listPending from '../queries/listPending';
-import listByStatus from '../queries/listByStatus';
-import listByCompany from '../queries/listByCompany';
+import getByIdQuery from '../queries/getById';
+import getByDriverQuery from '../queries/getByDriver';
+import listPendingQuery from '../queries/listPending';
+import listByStatusQuery from '../queries/listByStatus';
+import listByCompanyQuery from '../queries/listByCompany';
+
+// Helper to access handler from Convex query/mutation default exports
+const h = <T,>(q: { handler: T }): T => q.handler;
 
 // ===== TEST SUITES =====
 
@@ -42,37 +46,46 @@ describe('Shipment Queries', () => {
     it('should retrieve shipment by ID', async () => {
       const context = createShipmentTestContext();
 
-      const result = await getById(
+      const result = await h(getByIdQuery)(
         context as any,
         { id: mockShipment._id }
       );
 
       expect(result).toEqual(mockShipment);
-      expect(context.db.get).toHaveBeenCalledWith(mockShipment._id);
+      expect(context.runQuery).toHaveBeenCalledWith('shipments:get', { id: mockShipment._id });
     });
 
     it('should return null for non-existent shipment', async () => {
       const context = createShipmentTestContext();
-      context.db.get.mockResolvedValueOnce(null);
+      // Override runQuery to return null for this shipment
+      context.runQuery.mockImplementation(async (name: string, args: Record<string, unknown>) => {
+        if (name === 'shipments:get' && args.id === 'ship_nonexistent') {
+          return null;
+        }
+        if (name === 'users:getProfile') {
+          return { _id: 'user_test', userId: mockManager.userId, role: mockManager.role, companyId: mockManager.companyId };
+        }
+        return null;
+      });
 
-      const result = await getById(
-        context as any,
-        { id: 'ship_nonexistent' as Id<'shipments'> }
-      );
-
-      expect(result).toBeNull();
+      await expect(
+        h(getByIdQuery)(
+          context as any,
+          { id: 'ship_nonexistent' as Id<'shipments'> }
+        )
+      ).rejects.toThrow('Shipment not found');
     });
 
     it('should enforce company scoping', async () => {
       const context = createShipmentTestContext();
 
       // This would normally be enforced by requireCompanyShipment
-      await getById(
+      await h(getByIdQuery)(
         context as any,
         { id: mockShipment._id }
       );
 
-      expect(context.db.get).toHaveBeenCalled();
+      expect(context.runQuery).toHaveBeenCalledWith('shipments:get', { id: mockShipment._id });
     });
   });
 
@@ -81,7 +94,7 @@ describe('Shipment Queries', () => {
       const shipments = [assignedShipment, inTransitShipment];
       const context = createQueryTestContext(shipments);
 
-      const result = await getByDriver(
+      const result = await h(getByDriverQuery)(
         context as any,
         { driverId: mockDriver._id }
       );
@@ -93,7 +106,7 @@ describe('Shipment Queries', () => {
       const inTransitOnly = [inTransitShipment];
       const context = createQueryTestContext(inTransitOnly);
 
-      const result = await getByDriver(
+      const result = await h(getByDriverQuery)(
         context as any,
         {
           driverId: mockDriver._id,
@@ -107,17 +120,38 @@ describe('Shipment Queries', () => {
     it('should allow drivers to get their own shipments', async () => {
       const driverContext = createDriverTestContext(mockDriver._id);
       const shipments = [assignedShipment];
-      driverContext.db.query.mockReturnValue({
-        withIndex: vi.fn().mockReturnValue({
-          filter: vi.fn().mockReturnValue({
-            order: vi.fn().mockReturnValue({
-              collect: vi.fn().mockResolvedValue(shipments),
-            }),
+
+      // Create expression builder for filter callbacks
+      const expressionBuilder: any = {
+        eq: vi.fn().mockReturnValue({}),
+        field: vi.fn().mockReturnValue({}),
+      };
+
+      // Create chainable query that supports multiple filters
+      const createChainableQuery = () => {
+        const queryObj: any = {
+          eq: vi.fn().mockReturnThis(),
+          filter: vi.fn().mockImplementation((fn) => {
+            fn(expressionBuilder);
+            return queryObj; // Return self for chaining
           }),
+          order: vi.fn().mockReturnValue({
+            collect: vi.fn().mockResolvedValue(shipments),
+          }),
+        };
+        return queryObj;
+      };
+
+      const mockQueryBuilder = createChainableQuery();
+
+      driverContext.db.query.mockReturnValue({
+        withIndex: vi.fn().mockImplementation((indexName: string, cb: (q: any) => any) => {
+          cb(mockQueryBuilder);
+          return mockQueryBuilder;
         }),
       });
 
-      const result = await getByDriver(
+      const result = await h(getByDriverQuery)(
         driverContext as any,
         { status: 'assigned' }
       );
@@ -129,7 +163,7 @@ describe('Shipment Queries', () => {
       const driverContext = createDriverTestContext(mockDriver._id);
 
       await expect(
-        getByDriver(
+        h(getByDriverQuery)(
           driverContext as any,
           { driverId: 'driver_other_123' as Id<'drivers'> }
         )
@@ -144,7 +178,7 @@ describe('Shipment Queries', () => {
       });
 
       await expect(
-        getByDriver(
+        h(getByDriverQuery)(
           context as any,
           { driverId: otherCompanyDriver._id }
         )
@@ -154,7 +188,7 @@ describe('Shipment Queries', () => {
     it('should return empty array when driver has no shipments', async () => {
       const context = createQueryTestContext([]);
 
-      const result = await getByDriver(
+      const result = await h(getByDriverQuery)(
         context as any,
         { driverId: mockDriver._id }
       );
@@ -171,7 +205,7 @@ describe('Shipment Queries', () => {
       ];
       const context = createQueryTestContext(pendingShipments);
 
-      const result = await listPending(
+      const result = await h(listPendingQuery)(
         context as any,
         {}
       );
@@ -184,7 +218,7 @@ describe('Shipment Queries', () => {
       const driverContext = createDriverTestContext();
 
       await expect(
-        listPending(
+        h(listPendingQuery)(
           driverContext as any,
           {}
         )
@@ -194,7 +228,7 @@ describe('Shipment Queries', () => {
     it('should enforce company scoping', async () => {
       const context = createQueryTestContext([mockShipment]);
 
-      await listPending(
+      await h(listPendingQuery)(
         context as any,
         {}
       );
@@ -205,7 +239,7 @@ describe('Shipment Queries', () => {
     it('should return empty array when no pending shipments', async () => {
       const context = createQueryTestContext([]);
 
-      const result = await listPending(
+      const result = await h(listPendingQuery)(
         context as any,
         {}
       );
@@ -230,10 +264,13 @@ describe('Shipment Queries', () => {
       };
 
       context.db.query.mockReturnValue({
-        withIndex: vi.fn().mockReturnValue(mockQueryBuilder),
+        withIndex: vi.fn().mockImplementation((indexName: string, cb: (q: any) => any) => {
+          cb(mockQueryBuilder);
+          return mockQueryBuilder;
+        }),
       });
 
-      const result = await listPending(
+      const result = await h(listPendingQuery)(
         context as any,
         {}
       );
@@ -248,7 +285,7 @@ describe('Shipment Queries', () => {
       const inTransitShipments = [inTransitShipment];
       const context = createQueryTestContext(inTransitShipments);
 
-      const result = await listByStatus(
+      const result = await h(listByStatusQuery)(
         context as any,
         { status: 'in_transit' }
       );
@@ -260,7 +297,7 @@ describe('Shipment Queries', () => {
       const driverShipments = [assignedShipment];
       const context = createQueryTestContext(driverShipments);
 
-      const result = await listByStatus(
+      const result = await h(listByStatusQuery)(
         context as any,
         {
           status: 'assigned',
@@ -279,7 +316,7 @@ describe('Shipment Queries', () => {
       });
 
       await expect(
-        listByStatus(
+        h(listByStatusQuery)(
           context as any,
           {
             status: 'assigned',
@@ -303,7 +340,7 @@ describe('Shipment Queries', () => {
         }),
       });
 
-      const result = await listByStatus(
+      const result = await h(listByStatusQuery)(
         driverContext as any,
         { status: 'assigned' }
       );
@@ -316,31 +353,44 @@ describe('Shipment Queries', () => {
 
       for (const status of statuses) {
         const context = createQueryTestContext([]);
+        const mockEq = vi.fn().mockReturnThis();
+        const mockField = vi.fn().mockReturnValue({});
+
+        const mockFilter = vi.fn().mockImplementation((fn) => {
+          fn({ eq: mockEq, field: mockField });
+          return {
+            collect: vi.fn().mockResolvedValue([]),
+          };
+        });
+
         const mockQueryBuilder = {
-          eq: vi.fn().mockReturnThis(),
-          filter: vi.fn().mockReturnThis(),
+          eq: mockEq,
+          filter: mockFilter,
           order: vi.fn().mockReturnValue({
             collect: vi.fn().mockResolvedValue([]),
           }),
         };
 
         context.db.query.mockReturnValue({
-          withIndex: vi.fn().mockReturnValue(mockQueryBuilder),
+          withIndex: vi.fn().mockImplementation((indexName: string, cb: (q: any) => any) => {
+            cb(mockQueryBuilder);
+            return mockQueryBuilder;
+          }),
         });
 
-        await listByStatus(
+        await h(listByStatusQuery)(
           context as any,
           { status }
         );
 
-        expect(mockQueryBuilder.eq).toHaveBeenCalledWith('status', status);
+        expect(mockEq).toHaveBeenCalledWith('status', status);
       }
     });
 
     it('should return empty array for status with no shipments', async () => {
       const context = createQueryTestContext([]);
 
-      const result = await listByStatus(
+      const result = await h(listByStatusQuery)(
         context as any,
         { status: 'delivered' }
       );
@@ -354,7 +404,7 @@ describe('Shipment Queries', () => {
       const allShipments = [mockShipment, assignedShipment, inTransitShipment];
       const context = createQueryTestContext(allShipments);
 
-      const result = await listByCompany(
+      const result = await h(listByCompanyQuery)(
         context as any,
         {}
       );
@@ -366,7 +416,7 @@ describe('Shipment Queries', () => {
       const pendingShipments = [mockShipment];
       const context = createQueryTestContext(pendingShipments);
 
-      const result = await listByCompany(
+      const result = await h(listByCompanyQuery)(
         context as any,
         { status: 'pending' }
       );
@@ -380,8 +430,13 @@ describe('Shipment Queries', () => {
 
       const context = createShipmentTestContext();
 
+      const mockField = vi.fn().mockReturnValue({
+        gte: vi.fn().mockReturnValue({}),
+        lte: vi.fn().mockReturnValue({}),
+      });
+
       const mockFilter = vi.fn().mockImplementation((fn) => {
-        fn({ field: vi.fn() });
+        fn({ field: mockField });
         return {
           order: vi.fn().mockReturnValue({
             take: vi.fn().mockResolvedValue([]),
@@ -398,7 +453,7 @@ describe('Shipment Queries', () => {
         withIndex: vi.fn().mockReturnValue(mockQueryBuilder),
       });
 
-      await listByCompany(
+      await h(listByCompanyQuery)(
         context as any,
         {
           startDate: oneDayAgo,
@@ -413,7 +468,7 @@ describe('Shipment Queries', () => {
       const limitedShipments = [mockShipment];
       const context = createQueryTestContext(limitedShipments);
 
-      const result = await listByCompany(
+      const result = await h(listByCompanyQuery)(
         context as any,
         { limit: 10 }
       );
@@ -436,7 +491,7 @@ describe('Shipment Queries', () => {
         withIndex: vi.fn().mockReturnValue(mockQueryBuilder),
       });
 
-      await listByCompany(
+      await h(listByCompanyQuery)(
         context as any,
         {}
       );
@@ -448,7 +503,7 @@ describe('Shipment Queries', () => {
       const driverContext = createDriverTestContext();
 
       await expect(
-        listByCompany(
+        h(listByCompanyQuery)(
           driverContext as any,
           {}
         )
@@ -458,7 +513,7 @@ describe('Shipment Queries', () => {
     it('should enforce company scoping', async () => {
       const context = createQueryTestContext([mockShipment]);
 
-      await listByCompany(
+      await h(listByCompanyQuery)(
         context as any,
         {}
       );
@@ -469,25 +524,38 @@ describe('Shipment Queries', () => {
     it('should handle combined filters', async () => {
       const context = createShipmentTestContext();
 
-      const mockFilter = vi.fn().mockImplementation((fn) => {
-        fn({ field: vi.fn() });
-        return {
+      const mockField = vi.fn().mockReturnValue({
+        gte: vi.fn().mockReturnValue({}),
+        lte: vi.fn().mockReturnValue({}),
+      });
+
+      const mockEq = vi.fn().mockReturnValue({});
+
+      // Create chainable query builder that supports multiple filters
+      const createChainableQuery = () => {
+        const queryObj: any = {
+          eq: vi.fn().mockReturnThis(),
+          filter: vi.fn().mockImplementation((fn) => {
+            fn({ field: mockField, eq: mockEq });
+            return queryObj; // Return self for chaining
+          }),
           order: vi.fn().mockReturnValue({
             take: vi.fn().mockResolvedValue([]),
           }),
         };
-      });
-
-      const mockQueryBuilder = {
-        eq: vi.fn().mockReturnThis(),
-        filter: mockFilter,
+        return queryObj;
       };
 
+      const mockQueryBuilder = createChainableQuery();
+
       context.db.query.mockReturnValue({
-        withIndex: vi.fn().mockReturnValue(mockQueryBuilder),
+        withIndex: vi.fn().mockImplementation((indexName: string, cb: (q: any) => any) => {
+          cb(mockQueryBuilder);
+          return mockQueryBuilder;
+        }),
       });
 
-      await listByCompany(
+      await h(listByCompanyQuery)(
         context as any,
         {
           status: 'pending',
@@ -497,7 +565,7 @@ describe('Shipment Queries', () => {
       );
 
       expect(mockQueryBuilder.eq).toHaveBeenCalledWith('companyId', mockCompany._id);
-      expect(mockFilter).toHaveBeenCalled();
+      expect(mockQueryBuilder.filter).toHaveBeenCalled();
     });
   });
 
@@ -518,7 +586,7 @@ describe('Shipment Queries', () => {
         withIndex: vi.fn().mockReturnValue(mockQueryBuilder),
       });
 
-      await listByCompany(
+      await h(listByCompanyQuery)(
         context as any,
         {}
       );
@@ -529,25 +597,38 @@ describe('Shipment Queries', () => {
     it('should use by_company index with status filter', async () => {
       const context = createShipmentTestContext();
 
+      const mockEq = vi.fn().mockReturnThis();
+      const mockField = vi.fn().mockReturnValue({});
+
+      const mockFilter = vi.fn().mockImplementation((fn) => {
+        fn({ eq: mockEq, field: mockField });
+        return {
+          collect: vi.fn().mockResolvedValue([]),
+        };
+      });
+
       const mockQueryBuilder = {
-        eq: vi.fn().mockReturnThis(),
-        filter: vi.fn().mockReturnThis(),
+        eq: mockEq,
+        filter: mockFilter,
         order: vi.fn().mockReturnValue({
           collect: vi.fn().mockResolvedValue([]),
         }),
       };
 
       context.db.query.mockReturnValue({
-        withIndex: vi.fn().mockReturnValue(mockQueryBuilder),
+        withIndex: vi.fn().mockImplementation((indexName: string, cb: (q: any) => any) => {
+          cb(mockQueryBuilder);
+          return mockQueryBuilder;
+        }),
       });
 
-      await listByStatus(
+      await h(listByStatusQuery)(
         context as any,
         { status: 'pending' }
       );
 
-      expect(mockQueryBuilder.eq).toHaveBeenCalledWith('companyId', mockManager.companyId);
-      expect(mockQueryBuilder.eq).toHaveBeenCalledWith('status', 'pending');
+      expect(mockEq).toHaveBeenCalledWith('companyId', mockManager.companyId);
+      expect(mockEq).toHaveBeenCalledWith('status', 'pending');
     });
 
     it('should return results in descending order', async () => {
@@ -559,7 +640,7 @@ describe('Shipment Queries', () => {
 
       const context = createQueryTestContext(shipments);
 
-      await listByCompany(
+      await h(listByCompanyQuery)(
         context as any,
         {}
       );
@@ -577,7 +658,7 @@ describe('Shipment Queries', () => {
         withIndex: vi.fn().mockReturnValue(mockQueryBuilder),
       });
 
-      await listByCompany(
+      await h(listByCompanyQuery)(
         context as any,
         {}
       );
@@ -591,7 +672,7 @@ describe('Shipment Queries', () => {
       const context = createDriverTestContext();
 
       // When driverId is not provided, it should use the authenticated driver's ID
-      const result = await getByDriver(
+      const result = await h(getByDriverQuery)(
         context as any,
         {}
       );
@@ -604,7 +685,7 @@ describe('Shipment Queries', () => {
     it('should handle empty result sets gracefully', async () => {
       const context = createQueryTestContext([]);
 
-      const result = await listByCompany(
+      const result = await h(listByCompanyQuery)(
         context as any,
         { status: 'delivered' }
       );
@@ -617,7 +698,7 @@ describe('Shipment Queries', () => {
       const context = createQueryTestContext([]);
 
       // Should still execute query, even if status is unusual
-      const result = await listByStatus(
+      const result = await h(listByStatusQuery)(
         context as any,
         { status: 'any_status_value' }
       );
@@ -628,7 +709,7 @@ describe('Shipment Queries', () => {
     it('should handle very large limit values', async () => {
       const context = createQueryTestContext([]);
 
-      await listByCompany(
+      await h(listByCompanyQuery)(
         context as any,
         { limit: 999999 }
       );
@@ -659,7 +740,7 @@ describe('Shipment Queries', () => {
         withIndex: vi.fn().mockReturnValue(mockQueryBuilder),
       });
 
-      await listByCompany(
+      await h(listByCompanyQuery)(
         context as any,
         { startDate: ancientDate }
       );

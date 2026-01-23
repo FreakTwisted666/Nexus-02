@@ -110,7 +110,6 @@ export const getUsageMetrics = query({
         count: number;
         tokens: number;
         costUSD: number;
-        avgLatencyMs: number;
       }
     > = {};
 
@@ -158,7 +157,7 @@ export const getUsageMetrics = query({
     // Calculate average latency per flow
     const flowBreakdown = Object.entries(flowsByFlowName).map(([flowName, data]) => {
       const flowRuns = filteredRuns.filter((run) => run.flowName === flowName);
-      const avgLatency =
+      const avgLatency: number =
         flowRuns.length > 0
           ? Math.round(flowRuns.reduce((sum, run) => sum + run.latencyMs, 0) / flowRuns.length)
           : 0;
@@ -262,11 +261,15 @@ export const compareCosts = query({
     const period2Requests = runsInPeriod2.length;
 
     // Calculate percentage change
-    const costChange = period2Cost !== 0 ? ((period1Cost - period2Cost) / period2Cost) * 100 : 0;
-    const tokenChange =
-      period2Tokens !== 0 ? ((period1Tokens - period2Tokens) / period2Tokens) * 100 : 0;
-    const requestChange =
-      period2Requests !== 0 ? ((period1Requests - period2Requests) / period2Requests) * 100 : 0;
+    const costChange: number = period2Cost !== 0
+      ? ((period1Cost - period2Cost) / period2Cost) * 100
+      : 0;
+    const tokenChange: number = period2Tokens !== 0
+      ? ((period1Tokens - period2Tokens) / period2Tokens) * 100
+      : 0;
+    const requestChange: number = period2Requests !== 0
+      ? ((period1Requests - period2Requests) / period2Requests) * 100
+      : 0;
 
     return {
       period1: {

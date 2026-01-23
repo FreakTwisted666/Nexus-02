@@ -46,11 +46,18 @@ function createBaseCtx(overrides?: {
     performanceMetrics: { fraudIncidents: 0 },
   };
 
+  const userProfile = {
+    _id: "user_1",
+    userId: "user_driver_1",
+    role: "driver",
+    companyId: "company_1",
+  };
+
   const runQueryImpl =
     overrides?.runQueryImpl ??
     ((name: string) => {
       if (name === "drivers:getByUserId") {return driverProfile;}
-      if (name === "users:getProfile") {return { role: "driver" };}
+      if (name === "users:getProfile") {return userProfile;}
       return null;
     });
 
